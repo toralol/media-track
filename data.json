@@ -293,32 +293,6 @@
     ],
     "anime": [
       {
-        "id": "manual:17975043547570.18156523988317486",
-        "title": "RACE TEST",
-        "year": "",
-        "poster": "",
-        "source": "MANUAL",
-        "url": "",
-        "description": "",
-        "dealId": "",
-        "score": 0,
-        "manualScore": 0,
-        "scores": {
-          "nao": 0,
-          "roxy": 0
-        },
-        "comments": {
-          "nao": "",
-          "roxy": ""
-        },
-        "player": "",
-        "concurrent": false,
-        "cast": [],
-        "staff": [],
-        "status": "in-progress",
-        "addedAt": 1797504354757
-      },
-      {
         "id": "anilist:1",
         "title": "Cowboy Bebop",
         "year": "1998",
