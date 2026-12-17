@@ -131,9 +131,10 @@
         "title": "Cowboy Bebop",
         "year": "1998",
         "poster": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/small/bx1-GCsPm7waJ4kS.png",
-        "description": "Enter a world in the distant future, where Bounty Hunters roam the solar system. Spike and Jet, bounty hunting partners, set out on journeys in an ever struggling effort to win bounty rewards to survive.\nWhile traveling, they meet up with other very interesting people. Could Faye, the beautiful and ridiculously poor gambler, Edward, the computer genius, and Ein, the engineered dog be a good addition to the group?",
         "source": "ANILIST",
         "url": "https://anilist.co/anime/1",
+        "description": "Enter a world in the distant future, where Bounty Hunters roam the solar system. Spike and Jet, bounty hunting partners, set out on journeys in an ever struggling effort to win bounty rewards to survive.\nWhile traveling, they meet up with other very interesting people. Could Faye, the beautiful and ridiculously poor gambler, Edward, the computer genius, and Ein, the engineered dog be a good addition to the group?",
+        "dealId": "",
         "status": "to-watch",
         "addedAt": 1797488985753
       },
@@ -148,18 +149,6 @@
         "dealId": "",
         "status": "to-watch",
         "addedAt": 1797488965154
-      },
-      {
-        "id": "anilist:2263",
-        "title": "Sonic the Hedgehog: The Movie",
-        "year": "1996",
-        "poster": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/small/nx2263-pfM9qZHmmtbT.png",
-        "source": "ANILIST",
-        "url": "https://anilist.co/anime/2263",
-        "description": "When Dr. Eggman (Robotnik in the US version) holds the president and his daughter hostage, Sonic must comply to the evil scientist's demand of going to Eggmanland to stop Black Eggman and deactivate the city's generator before it reaches critical mass. Little does Sonic know that it's a trap to activate Hyper Metal Sonic, a robot counterpart built by Eggman to destroy our hero.\n(Source: Anime News Network)",
-        "dealId": "",
-        "status": "to-watch",
-        "addedAt": 1797487669489
       },
       {
         "id": "anilist:975",
