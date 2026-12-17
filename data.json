@@ -3,6 +3,17 @@
   "items": {
     "movie": [
       {
+        "id": "wiki:605939",
+        "title": "Akira",
+        "year": "1988",
+        "poster": "https://upload.wikimedia.org/wikipedia/en/5/5d/AKIRA_%281988_poster%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+        "description": "Akira (Japanese: アキラ, pronounced [aꜜkiɾa]) is a 1988 Japanese animated cyberpunk action thriller film directed by Katsuhiro Otomo, produced by Ryōhei Suzuki and Shunzō Katō, and written by Otomo and Izo Hashimoto, based on Otomo's 1982 manga Akira. Set in a dystopian 2019, it follows Shōtarō Kaneda, the leader of a biker gang whose childhood friend, Tetsuo Shima, acquires powerful telekinetic abilities after colliding with a child esper in a motorcycle accident, eventually threatening an entire military complex in the sprawling futuristic metropolis of Neo-Tokyo.",
+        "source": "WIKI",
+        "url": "https://en.wikipedia.org/?curid=605939",
+        "status": "to-watch",
+        "addedAt": 1797487613713
+      },
+      {
         "id": "wiki:490623",
         "title": "Kiki's Delivery Service",
         "year": "",
@@ -71,9 +82,10 @@
         "title": "Yokohama Shopping Log",
         "year": "1998",
         "poster": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/small/975-EDNYnBJCctSD.jpg",
-        "description": "This is not so much a story as it is a slice of life. Or rather, it is a look into portions of the life of a girl named Alpha, together with the people around her. Alpha runs a little cafe on the outskirts of Yokohama. There are almost no customers, but Alpha does not mind at all since she has the occasional company of the old man who runs the gasoline stand down the road, as well as that of his grandson Takahiro. This is a Yokohama of the future, when the sea covers most of the land and roads have disappeared under sand or water. Alpha is in fact a robot, looking after the cafe during her owner's indefinite leave of absence.\n(Source: AniDB)",
         "source": "ANILIST",
         "url": "https://anilist.co/anime/975",
+        "description": "This is not so much a story as it is a slice of life. Or rather, it is a look into portions of the life of a girl named Alpha, together with the people around her. Alpha runs a little cafe on the outskirts of Yokohama. There are almost no customers, but Alpha does not mind at all since she has the occasional company of the old man who runs the gasoline stand down the road, as well as that of his grandson Takahiro. This is a Yokohama of the future, when the sea covers most of the land and roads have disappeared under sand or water. Alpha is in fact a robot, looking after the cafe during her owner's indefinite leave of absence.\n(Source: AniDB)",
+        "dealId": "",
         "status": "to-watch",
         "addedAt": 1797487592010
       },
