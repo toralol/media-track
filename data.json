@@ -3,6 +3,17 @@
   "items": {
     "movie": [
       {
+        "id": "wiki:490623",
+        "title": "Kiki's Delivery Service",
+        "year": "",
+        "poster": "https://upload.wikimedia.org/wikipedia/en/0/07/Kiki%27s_Delivery_Service_%28Movie%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+        "description": "Kiki's Delivery Service is a 1989 Japanese animated fantasy film written, produced, and directed by Hayao Miyazaki, based on Eiko Kadono's 1985 novel of the same name. Animated by Studio Ghibli, the film stars Minami Takayama, Rei Sakuma, Kappei Yamaguchi, and Keiko Toda.",
+        "source": "WIKI",
+        "url": "https://en.wikipedia.org/?curid=490623",
+        "status": "to-watch",
+        "addedAt": 1797487575097
+      },
+      {
         "id": "wiki:10149834",
         "title": "Ponyo",
         "year": "",
