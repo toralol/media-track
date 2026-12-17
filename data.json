@@ -1,1 +1,9 @@
-{"version":1,"items":{"movie":[],"tv":[],"anime":[],"game":[]}}
+{
+  "version": 1,
+  "items": {
+    "movie": [],
+    "tv": [],
+    "anime": [],
+    "game": []
+  }
+}
