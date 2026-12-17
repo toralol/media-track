@@ -13,7 +13,18 @@
         "addedAt": 1797485587299
       }
     ],
-    "tv": [],
+    "tv": [
+      {
+        "id": "tvmaze:69104",
+        "title": "Nirvana The Band The Show",
+        "year": "2007",
+        "poster": "https://static.tvmaze.com/uploads/images/medium_portrait/468/1171136.jpg",
+        "source": "TVMAZE",
+        "url": "https://www.tvmaze.com/shows/69104/nirvana-the-band-the-show",
+        "status": "to-watch",
+        "addedAt": 1797486248246
+      }
+    ],
     "anime": [
       {
         "id": "anilist:227",
