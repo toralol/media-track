@@ -313,8 +313,74 @@
         },
         "player": "",
         "concurrent": false,
-        "cast": [],
-        "staff": [],
+        "cast": [
+          {
+            "name": "Spike Spiegel",
+            "role": "MAIN"
+          },
+          {
+            "name": "Faye Valentine",
+            "role": "MAIN"
+          },
+          {
+            "name": "Jet Black",
+            "role": "MAIN"
+          },
+          {
+            "name": "Ein",
+            "role": "SUPPORTING"
+          },
+          {
+            "name": "Edward Wong Hau Pepelu Tivrusky IV",
+            "role": "MAIN"
+          },
+          {
+            "name": "Vicious",
+            "role": "SUPPORTING"
+          },
+          {
+            "name": "Julia",
+            "role": "SUPPORTING"
+          },
+          {
+            "name": "Grencia Mars Elijah Guo Eckener",
+            "role": "SUPPORTING"
+          }
+        ],
+        "staff": [
+          {
+            "name": "Mary Elizabeth McGlynn",
+            "role": "ADR Director (English)"
+          },
+          {
+            "name": "Youko Kanno",
+            "role": "Theme Song Arrangement (OP, ED1-ED3)"
+          },
+          {
+            "name": "Youko Kanno",
+            "role": "Music"
+          },
+          {
+            "name": "Youko Kanno",
+            "role": "Theme Song Composition (OP, ED1-ED3)"
+          },
+          {
+            "name": "Fábio Lucindo",
+            "role": "ADR Director (Brazilian Portuguese; Netflix)"
+          },
+          {
+            "name": "Marcelo Campos",
+            "role": "ADR Director (Brazilian Portuguese; Funimation)"
+          },
+          {
+            "name": "Fernanda Bullara",
+            "role": "ADR Director (Brazilian Portuguese; Netflix)"
+          },
+          {
+            "name": "Björn Schalla",
+            "role": "Script (German)"
+          }
+        ],
         "status": "to-watch",
         "addedAt": 1797488985753
       },
