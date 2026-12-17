@@ -4,6 +4,7 @@
   const STORAGE_KEY = 'media-track.v1';
   const TOKEN_KEY = 'media-track.github-token';
   const PENDING_KEY = 'media-track.pending';
+  const BASE_KEY = 'media-track.base';
   const REPO = 'toralol/media-track';
   const CONTENTS_URL = 'https://api.github.com/repos/' + REPO + '/contents/data.json';
   const RAW_URL = 'https://raw.githubusercontent.com/' + REPO + '/main/data.json';
@@ -60,6 +61,7 @@
   let syncError = '';
   let lastSynced = 0;
   let pushTimer = null;
+  let baseItems = loadBase();
 
   /* ---------- persistence ---------- */
 
@@ -108,6 +110,28 @@
     } catch (_) {
       flash('warning: local storage unavailable');
     }
+  }
+
+  function emptyItems() {
+    return { movie: [], tv: [], anime: [], game: [] };
+  }
+
+  function snapshot(items) {
+    return JSON.parse(JSON.stringify(items));
+  }
+
+  function loadBase() {
+    try {
+      const raw = localStorage.getItem(BASE_KEY);
+      if (raw) return normalizeItems(JSON.parse(raw));
+    } catch (_) {
+      /* fall through */
+    }
+    return snapshot(state.items);
+  }
+
+  function saveBase() {
+    try { localStorage.setItem(BASE_KEY, JSON.stringify(baseItems)); } catch (_) {}
   }
 
   /* ---------- shared file sync ---------- */
@@ -167,6 +191,72 @@
     throw lastError || new Error('shared file unavailable');
   }
 
+  function decodeB64(str) {
+    const bin = atob(String(str || '').replace(/\s/g, ''));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  async function readSharedContent() {
+    const res = await fetch(CONTENTS_URL + '?cb=' + Date.now(), { headers: apiHeaders() });
+    if (res.status === 404) return { sha: null, remote: emptyItems() };
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    let remote = emptyItems();
+    try { remote = normalizeItems(JSON.parse(decodeB64(json.content))); } catch (_) {}
+    return { sha: json.sha, remote };
+  }
+
+  function writeSharedContent(items, sha) {
+    const body = {
+      message: 'Sync media list from web',
+      content: b64(JSON.stringify({ version: 1, items }, null, 2)),
+      branch: 'main'
+    };
+    if (sha) body.sha = sha;
+    return fetch(CONTENTS_URL, { method: 'PUT', headers: apiHeaders(), body: JSON.stringify(body) });
+  }
+
+  // Three-way merge: keep the remote version, then replay our changes since
+  // the last synced snapshot on top of it. Concurrent edits from other tabs
+  // survive, and same-item edits resolve to the most recent writer.
+  function mergeItems(local, remote, base) {
+    const out = {};
+    TABS.forEach((t) => {
+      const l = local[t.id] || [];
+      const r = remote[t.id] || [];
+      const b = base[t.id] || [];
+      const baseMap = new Map(b.map((x) => [x.id, x]));
+      const localMap = new Map(l.map((x) => [x.id, x]));
+      const merged = new Map(r.map((x) => [x.id, x]));
+
+      baseMap.forEach((_, id) => { if (!localMap.has(id)) merged.delete(id); });
+      localMap.forEach((item, id) => {
+        const old = baseMap.get(id);
+        if (!old || JSON.stringify(item) !== JSON.stringify(old)) merged.set(id, item);
+      });
+
+      const seen = new Set();
+      const ordered = [];
+      l.forEach((x) => {
+        if (merged.has(x.id)) { ordered.push(merged.get(x.id)); seen.add(x.id); }
+      });
+      r.forEach((x) => {
+        if (merged.has(x.id) && !seen.has(x.id)) { ordered.push(merged.get(x.id)); seen.add(x.id); }
+      });
+      out[t.id] = ordered;
+    });
+    return out;
+  }
+
+  async function fetchSharedForPoll() {
+    if (token) {
+      try { return (await readSharedContent()).remote; } catch (_) {}
+    }
+    return fetchShared();
+  }
+
   function applyShared(items) {
     if (JSON.stringify(items) !== JSON.stringify(state.items)) {
       const next = blank();
@@ -178,6 +268,8 @@
       save();
       render();
     }
+    baseItems = snapshot(items);
+    saveBase();
     lastSynced = Date.now();
     syncError = '';
     updateSyncUI();
@@ -189,20 +281,28 @@
     pushTimer = null;
     updateSyncUI();
     try {
-      let sha = null;
-      const get = await fetch(CONTENTS_URL + '?cb=' + Date.now(), { headers: apiHeaders() });
-      if (get.ok) sha = (await get.json()).sha;
-      else if (get.status !== 404) throw new Error('HTTP ' + get.status);
+      let merged = null;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const { sha, remote } = await readSharedContent();
+        merged = mergeItems(state.items, remote, baseItems);
+        state.items = merged;
+        save();
+        render();
 
-      const body = { message: 'Sync media list from web', content: b64(itemsPayload()), branch: 'main' };
-      if (sha) body.sha = sha;
-      const put = await fetch(CONTENTS_URL, { method: 'PUT', headers: apiHeaders(), body: JSON.stringify(body) });
-      if (!put.ok) throw new Error('HTTP ' + put.status);
-
-      dirty = false;
-      try { localStorage.setItem(PENDING_KEY, '0'); } catch (_) {}
-      lastSynced = Date.now();
-      syncError = '';
+        const put = await writeSharedContent(merged, sha);
+        if (put.ok) {
+          baseItems = snapshot(merged);
+          saveBase();
+          dirty = false;
+          try { localStorage.setItem(PENDING_KEY, '0'); } catch (_) {}
+          lastSynced = Date.now();
+          syncError = '';
+          return;
+        }
+        if (put.status !== 409) throw new Error('HTTP ' + put.status);
+        // Someone else committed between our read and write: re-read, re-merge, retry.
+      }
+      throw new Error('conflict — retry with [ sync now ]');
     } catch (err) {
       syncError = err && err.message || 'sync failed';
     } finally {
@@ -218,7 +318,7 @@
   async function pollShared() {
     if (pushing || dirty || pushTimer) return;
     try {
-      applyShared(await fetchShared());
+      applyShared(await fetchSharedForPoll());
     } catch (_) {
       /* offline or shared file unavailable — keep the cached copy */
     }
@@ -254,7 +354,7 @@
     els.token.value = '';
     syncError = '';
     if (!dirty) {
-      try { applyShared(await fetchShared()); } catch (_) {}
+      try { applyShared(await fetchSharedForPoll()); } catch (_) {}
     }
     persist();
     flash('token saved — syncing');
@@ -793,7 +893,7 @@
       pushShared();
     } else {
       try {
-        applyShared(await fetchShared());
+        applyShared(await fetchSharedForPoll());
       } catch (_) {
         /* shared file unavailable — use the cached copy */
       }

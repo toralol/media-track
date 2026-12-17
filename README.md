@@ -92,5 +92,5 @@ No build command, no dependencies, no secrets. To update, just push changes.
 - CheapShark is a deals database, so games that are not currently discounted may not appear in search; the manual option covers those.
 - Swap Wikipedia for TMDB or OMDb if you want richer movie metadata (requires storing an API key client-side, which is public — fine for a personal prototype, not for secrets).
 - Swap CheapShark for RAWG/IGDB for deeper game metadata (also key-based).
-- Concurrent edits can conflict (GitHub returns 409); press `[ sync now ]` to retry after another writer finishes.
+- Concurrent edits are safe: each writer merges its local changes onto the latest committed file (three-way merge against the last synced snapshot), and a GitHub 409 triggers an automatic re-read/re-merge/retry. Same-item edits go to the most recent writer.
 - Export/import remains available for backups and for moving the list between accounts.
