@@ -1,9 +1,1 @@
-{
-  "version": 1,
-  "items": {
-    "movie": [],
-    "tv": [],
-    "anime": [],
-    "game": []
-  }
-}
+{"version":1,"items":{"movie":[{"id":"test:1","title":"SYNC TEST","year":"","poster":"","source":"MANUAL","url":"","status":"to-watch","addedAt":1}],"tv":[],"anime":[],"game":[]}}
