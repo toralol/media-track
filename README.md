@@ -26,7 +26,11 @@ MEDIA/TRACK                                  v0.2 / LOCAL / 14:32
  MOVIES  03 total · 01 watch · 01 progress · 01 done      [?] help
 ```
 
-There are four tabs (movie / tv / anime / game). Searching calls a public database and adds a result to that tab. The top search result is shown as a larger card with its poster, year and description so it's easy to confirm before adding. Lists can be shown as rows or as a poster grid (`g` or the `[ grid ]` toggle). Each entry's status cycles through `to-watch → in-progress → finished`.
+There are four tabs (movie / tv / anime / game). Searching calls a public database and adds a result to that tab. The top search result is shown as a larger card with its poster, year and description so it's easy to confirm before adding.
+
+Lists are grouped into collapsible **TO-WATCH / WATCHING / DONE** sections (click a header to hide it). Games add a **CONCURRENT** section for games currently being played: each game has a player — Roxy, Nao or Together — and a concurrent toggle (the small tag in the list or the button in Details). Lists can be shown as rows or as a poster grid (`g` or the `[ grid ]` toggle). Each entry's status cycles through `to-watch → in-progress → finished`.
+
+Clicking an entry opens a **details infobox** with poster, description, source link and fetched cast/staff (TVMaze for TV, AniList for anime). It also holds separate 1–10 scores and notes for Nao and Roxy, plus a manual overall score. If the manual score is left empty, the list shows the mean of the two individual scores.
 
 ## Data sources (all keyless, CORS-enabled)
 
@@ -52,6 +56,7 @@ space      cycle status
 1 2 3      set status directly
 d          remove entry
 [ ]        previous / next tab
+enter      open details for the selected entry
 g          toggle list / grid view
 s          cycle sort: added / title / score / year (shift reverses)
 + / -      raise / lower score on selected entry

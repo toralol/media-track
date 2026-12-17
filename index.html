@@ -90,6 +90,27 @@
     </footer>
   </div>
 
+  <div id="info" class="overlay info-overlay" hidden>
+    <div class="overlay-box info-box" role="dialog" aria-modal="true" aria-label="Media details">
+      <div class="info-top">
+        <span class="panel-title">DETAILS</span>
+        <button id="infoClose" class="close-help" type="button">[ esc ] close</button>
+      </div>
+      <div class="info-main">
+        <div id="infoPoster" class="info-poster"></div>
+        <div class="info-body">
+          <h2 id="infoTitle"></h2>
+          <div id="infoMeta" class="info-meta"></div>
+          <div id="infoDesc" class="info-desc"></div>
+          <div id="infoLink" class="info-link"></div>
+        </div>
+      </div>
+      <div id="infoExtra" class="info-extra"></div>
+      <div id="infoCredits" class="info-credits"></div>
+      <div id="infoScores" class="info-scores"></div>
+    </div>
+  </div>
+
   <div id="help" class="overlay" hidden>
     <div class="overlay-box" role="dialog" aria-modal="true" aria-label="Help">
       <div class="panel-title">KEYS</div>
@@ -106,6 +127,7 @@
         <kbd>s</kbd><span>cycle sort field (shift: reverse)</span>
         <kbd>+ / -</kbd><span>raise / lower score</span>
         <kbd>0</kbd><span>clear score</span>
+        <kbd>enter</kbd><span>open details for selection</span>
         <kbd>?</kbd><span>toggle this help</span>
       </div>
       <div class="panel-title spaced">SOURCES</div>

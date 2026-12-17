@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
   'use strict';
 
   const STORAGE_KEY = 'media-track.v1';
@@ -7,6 +7,7 @@
   const BASE_KEY = 'media-track.base';
   const VIEW_KEY = 'media-track.view';
   const SORT_KEY = 'media-track.sort';
+  const COLLAPSED_KEY = 'media-track.collapsed';
   const REPO = 'toralol/media-track';
   const CONTENTS_URL = 'https://api.github.com/repos/' + REPO + '/contents/data.json';
   const RAW_URL = 'https://raw.githubusercontent.com/' + REPO + '/main/data.json';
@@ -46,6 +47,16 @@
     syncNow: $('#syncNow'),
     syncState: $('#syncState'),
     syncHint: $('#syncHint'),
+    info: $('#info'),
+    infoClose: $('#infoClose'),
+    infoPoster: $('#infoPoster'),
+    infoTitle: $('#infoTitle'),
+    infoMeta: $('#infoMeta'),
+    infoDesc: $('#infoDesc'),
+    infoLink: $('#infoLink'),
+    infoExtra: $('#infoExtra'),
+    infoCredits: $('#infoCredits'),
+    infoScores: $('#infoScores'),
     help: $('#help'),
     helpBtn: $('#helpBtn'),
     closeHelp: $('#closeHelp')
@@ -79,6 +90,8 @@
     return { field: 'added', dir: 'desc' };
   }
   let sort = loadSort();
+  let collapsed = {};
+  try { collapsed = JSON.parse(localStorage.getItem(COLLAPSED_KEY)) || {}; } catch (_) {}
 
   /* ---------- persistence ---------- */
 
@@ -86,11 +99,30 @@
     return { active: 'movie', items: { movie: [], tv: [], anime: [], game: [] } };
   }
 
+  function clampScore(n) {
+    return Math.max(0, Math.min(10, Number(n) || 0));
+  }
+
+  function recomputeScore(item) {
+    const parts = [item.scores.nao, item.scores.roxy].map(Number).filter((n) => n > 0);
+    const auto = parts.length
+      ? Math.round((parts.reduce((a, b) => a + b, 0) / parts.length) * 10) / 10
+      : 0;
+    item.score = Number(item.manualScore) > 0 ? Number(item.manualScore) : auto;
+  }
+
+  function cleanCredits(list) {
+    return Array.isArray(list)
+      ? list.filter((x) => x && x.name).map((x) => ({ name: String(x.name), role: String(x.role || '') }))
+      : [];
+  }
+
   function cleanItem(raw) {
     if (!raw || typeof raw !== 'object') return null;
     const title = String(raw.title || '').trim();
     if (!title) return null;
-    return {
+    const legacy = raw.manualScore === undefined && raw.scores === undefined;
+    const item = {
       id: String(raw.id || ('manual:' + Date.now() + Math.random())),
       title,
       year: String(raw.year || ''),
@@ -99,10 +131,25 @@
       url: String(raw.url || ''),
       description: String(raw.description || ''),
       dealId: String(raw.dealId || ''),
-      score: Math.max(0, Math.min(10, Number(raw.score) || 0)),
+      score: clampScore(raw.score),
+      manualScore: clampScore(legacy ? raw.score : raw.manualScore),
+      scores: {
+        nao: clampScore(raw.scores && raw.scores.nao),
+        roxy: clampScore(raw.scores && raw.scores.roxy)
+      },
+      comments: {
+        nao: String(raw.comments && raw.comments.nao || ''),
+        roxy: String(raw.comments && raw.comments.roxy || '')
+      },
+      player: ['roxy', 'nao', 'together'].includes(raw.player) ? raw.player : '',
+      concurrent: !!raw.concurrent,
+      cast: cleanCredits(raw.cast),
+      staff: cleanCredits(raw.staff),
       status: STATUSES.includes(raw.status) ? raw.status : 'to-watch',
       addedAt: Number(raw.addedAt) || Date.now()
     };
+    recomputeScore(item);
+    return item;
   }
 
   function load() {
@@ -184,7 +231,7 @@
   }
 
   function itemsPayload() {
-    return JSON.stringify({ version: 2, items: state.items }, null, 2);
+    return JSON.stringify({ version: 3, items: state.items }, null, 2);
   }
 
   function normalizeItems(raw) {
@@ -231,7 +278,7 @@
   function writeSharedContent(items, sha) {
     const body = {
       message: 'Sync media list from web',
-      content: b64(JSON.stringify({ version: 2, items }, null, 2)),
+      content: b64(JSON.stringify({ version: 3, items }, null, 2)),
       branch: 'main'
     };
     if (sha) body.sha = sha;
@@ -403,6 +450,29 @@
     return counts;
   }
 
+  function saveCollapsed() {
+    try { localStorage.setItem(COLLAPSED_KEY, JSON.stringify(collapsed)); } catch (_) {}
+  }
+
+  function groupIdFor(item, tabId) {
+    if (tabId === 'game' && item.concurrent) return 'concurrent';
+    return item.status;
+  }
+
+  function groupEntries(entries, tabId) {
+    const groups = [];
+    if (tabId === 'game') {
+      const live = entries.filter((e) => e.item.concurrent);
+      if (live.length) groups.push({ id: 'concurrent', label: 'CONCURRENT', entries: live });
+    }
+    const rest = tabId === 'game' ? entries.filter((e) => !e.item.concurrent) : entries;
+    [['to-watch', 'TO-WATCH'], ['in-progress', 'WATCHING'], ['finished', 'DONE']].forEach(([status, label]) => {
+      const inGroup = rest.filter((e) => e.item.status === status);
+      if (inGroup.length) groups.push({ id: status, label, entries: inGroup });
+    });
+    return groups;
+  }
+
   function sortedEntries() {
     const entries = currentItems().map((item, i) => ({ item, i }));
     const value = (e) => {
@@ -425,9 +495,11 @@
   function changeScore(i, delta) {
     const item = currentItems()[i];
     if (!item) return;
-    const next = delta === 'clear' ? 0 : Math.max(0, Math.min(10, (Number(item.score) || 0) + delta));
-    if (next === (Number(item.score) || 0)) return;
-    item.score = next;
+    const current = Number(item.manualScore) || 0;
+    const next = delta === 'clear' ? 0 : clampScore(current + delta);
+    if (next === current) return;
+    item.manualScore = next;
+    recomputeScore(item);
     persist();
     render();
   }
@@ -502,16 +574,30 @@
     } else {
       els.empty.hidden = true;
       const renderItem = view === 'grid' ? cardHtml : rowHtml;
-      els.list.innerHTML = sortedEntries().map((e) => renderItem(e.item, e.i)).join('');
+      const groups = groupEntries(sortedEntries(), state.active);
+      els.list.innerHTML = groups.map((g) => {
+        const key = state.active + ':' + g.id;
+        const isCollapsed = !!collapsed[key];
+        return `<button class="group-head" data-group="${g.id}" type="button" aria-expanded="${!isCollapsed}"><span class="caret">${isCollapsed ? '+' : '−'}</span><span>${g.label} (${g.entries.length})</span></button>`
+          + (isCollapsed ? '' : g.entries.map((e) => renderItem(e.item, e.i)).join(''));
+      }).join('');
     }
 
     const counts = countStatus(items);
-    els.statusLeft.textContent = `${tab.label}  ${pad(items.length)} total  ·  ${pad(counts['to-watch'])} ${LABELS['to-watch']}  ·  ${pad(counts['in-progress'])} ${LABELS['in-progress']}  ·  ${pad(counts.finished)} ${LABELS.finished}`;
+    els.statusLeft.textContent = `${tab.label}  ${pad(items.length)} total  ┬╖  ${pad(counts['to-watch'])} ${LABELS['to-watch']}  ┬╖  ${pad(counts['in-progress'])} ${LABELS['in-progress']}  ┬╖  ${pad(counts.finished)} ${LABELS.finished}`;
+  }
+
+  function gameTag(item) {
+    const bits = [];
+    if (item.player) bits.push(item.player.toUpperCase());
+    if (item.concurrent) bits.push('LIVE');
+    return bits.join(' · ') || '—';
   }
 
   function scoreHtml(item) {
     const s = Number(item.score) || 0;
-    return `<button class="score${s ? ' has-score' : ''}" data-act="score" type="button" title="Score ${s}/10 — click to raise, shift-click to lower, 0 to clear" aria-label="Score ${s} out of 10">${s ? pad(s) : '--'}</button>`;
+    const kind = Number(item.manualScore) > 0 ? 'manual' : 'average';
+    return `<button class="score${s ? ' has-score' : ''}" data-act="score" type="button" title="${kind} score ${s}/10 — click to raise, shift-click to lower, 0 to clear" aria-label="Score ${s} out of 10">${s ? String(s) : '--'}</button>`;
   }
 
   function rowHtml(item, i) {
@@ -522,14 +608,16 @@
       <span class="title" title="${esc(item.title)}">${esc(item.title)}</span>
       <span class="meta">${esc(item.year)}</span>
       ${scoreHtml(item)}
-      <span class="src">${esc(item.source)}</span>
+      ${state.active === 'game'
+        ? `<button class="src src-btn" data-act="concurrent" type="button" title="Toggle concurrent section" aria-label="Toggle concurrent for ${esc(item.title)}">${esc(gameTag(item))}</button>`
+        : `<span class="src">${esc(item.source)}</span>`}
       <button class="del" data-act="delete" type="button" title="Remove" aria-label="Remove ${esc(item.title)}">x</button>
     </div>`;
   }
 
   function cardHtml(item, i) {
     const poster = posterUrl(item.poster);
-    const meta = [item.year, item.source].filter(Boolean).join(' · ');
+    const meta = [item.year, item.source].filter(Boolean).join(' ┬╖ ');
     return `<div class="card status-${item.status}${i === selected ? ' selected' : ''}" data-index="${i}" role="listitem">
       <span class="card-poster">${poster ? `<img src="${esc(poster)}" alt="" loading="lazy">` : '<span>&middot;</span>'}</span>
       <span class="card-title" title="${esc(item.title)}">${esc(item.title)}</span>
@@ -537,6 +625,9 @@
       <span class="card-actions">
         <button class="mark status-${item.status}" data-act="status" type="button" title="Cycle status" aria-label="Status: ${item.status}">${MARKS[item.status]}</button>
         ${scoreHtml(item)}
+        ${state.active === 'game'
+          ? `<button class="src src-btn" data-act="concurrent" type="button" title="Toggle concurrent section" aria-label="Toggle concurrent for ${esc(item.title)}">${esc(gameTag(item))}</button>`
+          : ''}
         <button class="del" data-act="delete" type="button" title="Remove" aria-label="Remove ${esc(item.title)}">x</button>
       </span>
     </div>`;
@@ -552,6 +643,8 @@
     const nextPos = Math.min(entries.length - 1, Math.max(0, pos + delta));
     const nextIndex = entries[nextPos].i;
     if (nextIndex === selected) return;
+    const key = state.active + ':' + groupIdFor(entries[nextPos].item, state.active);
+    if (collapsed[key]) { collapsed[key] = false; saveCollapsed(); render(); }
     const old = els.list.querySelector(`[data-index="${selected}"]`);
     if (old) old.classList.remove('selected');
     selected = nextIndex;
@@ -609,7 +702,7 @@
       const sel = i === resultIndex ? ' selected' : '';
       if (i === 0) {
         const poster = posterUrl(r.poster);
-        const meta = [r.year, r.source].filter(Boolean).join(' · ');
+        const meta = [r.year, r.source].filter(Boolean).join(' ┬╖ ');
         html += `<div class="result featured${sel}" data-i="0">
           <span class="featured-poster">${poster ? `<img src="${esc(poster)}" alt="">` : '<span>&middot;</span>'}</span>
           <span class="featured-info">
@@ -666,7 +759,7 @@
           g.releaseDate ? 'released ' + new Date(g.releaseDate * 1000).getUTCFullYear() : '',
           g.steamRatingText && g.steamRatingText !== 'N/A' ? g.steamRatingText + ' (' + g.steamRatingPercent + '%)' : ''
         ].filter(Boolean);
-        item.description = bits.join(' · ');
+        item.description = bits.join(' ┬╖ ');
       } catch (_) {
         /* description is optional */
       }
@@ -709,7 +802,8 @@
     item.poster = posterUrl(item.poster);
     item.status = 'to-watch';
     item.addedAt = Date.now();
-    currentItems().unshift(item);
+    const saved = cleanItem(item);
+    currentItems().unshift(saved);
     selected = 0;
     els.search.value = '';
     els.search.blur();
@@ -940,6 +1034,101 @@
     reader.readAsText(file);
   }
 
+  /* ---------- details infobox ---------- */
+
+  let infoIndex = -1;
+
+  function creditsHtml(list, title) {
+    if (!list || !list.length) return `<div><h3>${title}</h3><div class="credit dim">not available</div></div>`;
+    return `<div><h3>${title}</h3>${list.slice(0, 12).map((c) => `<div class="credit">${esc(c.name)}${c.role ? ` <span class="role">&mdash; ${esc(c.role)}</span>` : ''}</div>`).join('')}</div>`;
+  }
+
+  function renderInfo() {
+    const item = currentItems()[infoIndex];
+    if (!item) return;
+    const poster = posterUrl(item.poster);
+    els.infoPoster.innerHTML = poster ? `<img src="${esc(poster)}" alt="">` : '<span>&middot;</span>';
+    els.infoTitle.textContent = item.title;
+    els.infoMeta.textContent = [item.year, item.source, item.status.replace('-', ' ')].filter(Boolean).join(' · ');
+    els.infoDesc.textContent = item.description || 'No description available.';
+    els.infoLink.innerHTML = item.url ? `<a href="${esc(item.url)}" target="_blank" rel="noopener">source &nearr;</a>` : '';
+
+    if (state.active === 'game') {
+      els.infoExtra.innerHTML = `<div class="info-row"><span class="info-label">PLAYER</span><span class="player-buttons">
+        ${['roxy', 'nao', 'together'].map((p) => `<button class="player-btn${item.player === p ? ' active' : ''}" data-player="${p}" type="button">${p.toUpperCase()}</button>`).join('')}
+      </span></div>
+      <div class="info-row"><span class="info-label">SECTION</span><span class="player-buttons">
+        <button class="player-btn${item.concurrent ? ' active' : ''}" data-toggle="concurrent" type="button">${item.concurrent ? '✓ CONCURRENT' : 'CONCURRENT'}</button>
+      </span></div>`;
+    } else {
+      els.infoExtra.innerHTML = '';
+    }
+
+    els.infoCredits.innerHTML = `<div class="info-credits-cols">${creditsHtml(item.cast, 'CAST')}${creditsHtml(item.staff, 'STAFF')}</div>`;
+    const kind = Number(item.manualScore) > 0 ? 'manual' : 'average of Nao + Roxy';
+    els.infoScores.innerHTML = `
+      <div class="info-row"><span class="info-label">OVERALL</span><span class="overall">${item.score ? `${item.score} / 10` : '&mdash;'} <span class="role">(${kind})</span></span></div>
+      <div class="info-row"><span class="info-label">MANUAL</span><input class="score-input" data-field="manualScore" type="number" min="0" max="10" step="0.5" value="${item.manualScore || ''}" placeholder="auto"></div>
+      <div class="info-row"><span class="info-label">NAO</span><span><input class="score-input" data-field="scores.nao" type="number" min="0" max="10" step="0.5" value="${item.scores.nao || ''}" placeholder="&mdash;"><textarea class="comment-input" data-field="comments.nao" placeholder="Nao's notes">${esc(item.comments.nao)}</textarea></span></div>
+      <div class="info-row"><span class="info-label">ROXY</span><span><input class="score-input" data-field="scores.roxy" type="number" min="0" max="10" step="0.5" value="${item.scores.roxy || ''}" placeholder="&mdash;"><textarea class="comment-input" data-field="comments.roxy" placeholder="Roxy's notes">${esc(item.comments.roxy)}</textarea></span></div>`;
+  }
+
+  async function enrichCredits(item) {
+    if (item.cast.length || item.staff.length) return;
+    if (item.id.startsWith('tvmaze:')) {
+      const id = item.id.slice(7);
+      try {
+        const [castRes, crewRes] = await Promise.all([
+          fetch('https://api.tvmaze.com/shows/' + id + '/cast'),
+          fetch('https://api.tvmaze.com/shows/' + id + '/crew')
+        ]);
+        const cast = await castRes.json();
+        const crew = await crewRes.json();
+        item.cast = cast.map((c) => ({ name: c.person && c.person.name || '', role: c.character && c.character.name || '' }))
+          .filter((x) => x.name).slice(0, 12);
+        const byType = {};
+        crew.forEach((c) => {
+          const type = c.type || 'Crew';
+          if (!byType[type]) byType[type] = new Set();
+          if (c.person && c.person.name) byType[type].add(c.person.name);
+        });
+        item.staff = Object.keys(byType).flatMap((type) => [...byType[type]].map((name) => ({ name, role: type }))).slice(0, 12);
+      } catch (_) {}
+    } else if (item.id.startsWith('anilist:')) {
+      const id = Number(item.id.slice(8));
+      const query = 'query($id:Int){Media(id:$id,type:ANIME){characters(perPage:8){edges{role node{name{full}}}} staff(perPage:8){edges{role node{name{full}}}}}}';
+      try {
+        const res = await fetch('https://graphql.anilist.co', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query, variables: { id } })
+        });
+        const j = await res.json();
+        const media = j.data && j.data.Media || {};
+        item.cast = ((media.characters && media.characters.edges) || []).map((e) => ({ name: e.node && e.node.name && e.node.name.full || '', role: e.role || '' })).filter((x) => x.name);
+        item.staff = ((media.staff && media.staff.edges) || []).map((e) => ({ name: e.node && e.node.name && e.node.name.full || '', role: e.role || '' })).filter((x) => x.name);
+      } catch (_) {}
+    }
+    if (item.cast.length || item.staff.length) persist();
+  }
+
+  function openInfo(i) {
+    const item = currentItems()[i];
+    if (!item) return;
+    infoIndex = i;
+    renderInfo();
+    els.info.hidden = false;
+    els.infoClose.focus();
+    enrichCredits(item).then(() => {
+      if (!els.info.hidden && currentItems()[infoIndex] === item) renderInfo();
+    });
+  }
+
+  function closeInfo() {
+    els.info.hidden = true;
+    infoIndex = -1;
+  }
+
   /* ---------- events ---------- */
 
   els.nav.addEventListener('click', (e) => {
@@ -952,6 +1141,14 @@
   });
 
   els.list.addEventListener('click', (e) => {
+    const head = e.target.closest('.group-head');
+    if (head) {
+      const key = state.active + ':' + head.dataset.group;
+      collapsed[key] = !collapsed[key];
+      saveCollapsed();
+      render();
+      return;
+    }
     const row = e.target.closest('.row, .card');
     if (!row) return;
     const i = Number(row.dataset.index);
@@ -960,7 +1157,14 @@
     if (act && act.dataset.act === 'status') cycleStatus(i);
     else if (act && act.dataset.act === 'delete') removeItem(i);
     else if (act && act.dataset.act === 'score') changeScore(i, e.shiftKey ? -1 : 1);
-    else render();
+    else if (act && act.dataset.act === 'concurrent') {
+      const item = currentItems()[i];
+      if (item) { item.concurrent = !item.concurrent; persist(); }
+      render();
+    } else {
+      render();
+      openInfo(i);
+    }
   });
 
   els.results.addEventListener('click', (e) => {
@@ -1019,6 +1223,37 @@
     else pollShared();
   });
 
+  els.infoClose.addEventListener('click', closeInfo);
+  els.info.addEventListener('click', (e) => {
+    if (e.target === els.info) { closeInfo(); return; }
+    const item = currentItems()[infoIndex];
+    if (!item) return;
+    const player = e.target.closest('[data-player]');
+    if (player) {
+      item.player = player.dataset.player;
+      persist(); render(); renderInfo();
+      return;
+    }
+    if (e.target.closest('[data-toggle="concurrent"]')) {
+      item.concurrent = !item.concurrent;
+      persist(); render(); renderInfo();
+    }
+  });
+  els.info.addEventListener('change', (e) => {
+    const field = e.target.dataset.field;
+    const item = currentItems()[infoIndex];
+    if (!field || !item) return;
+    const isNumber = e.target.type === 'number';
+    const value = isNumber ? clampScore(e.target.value) : String(e.target.value);
+    const parts = field.split('.');
+    if (parts.length === 2) item[parts[0]][parts[1]] = value;
+    else item[field] = value;
+    recomputeScore(item);
+    persist();
+    render();
+    renderInfo();
+  });
+
   els.helpBtn.addEventListener('click', () => {
     els.help.hidden = false;
     els.closeHelp.focus();
@@ -1038,6 +1273,10 @@
         els.helpBtn.focus();
         e.preventDefault();
       }
+      return;
+    }
+    if (!els.info.hidden) {
+      if (e.key === 'Escape') { closeInfo(); e.preventDefault(); }
       return;
     }
 
@@ -1070,6 +1309,7 @@
     }
 
     switch (e.key) {
+      case 'Enter': if (currentItems().length) { openInfo(selected); e.preventDefault(); } break;
       case '/': els.search.focus(); e.preventDefault(); break;
       case 'j': case 'ArrowDown': moveSel(1); e.preventDefault(); break;
       case 'k': case 'ArrowUp': moveSel(-1); e.preventDefault(); break;
