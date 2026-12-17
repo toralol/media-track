@@ -3,13 +3,25 @@
   "items": {
     "movie": [
       {
+        "id": "wiki:10703992",
+        "title": "Supermarket Woman",
+        "year": "",
+        "poster": "https://upload.wikimedia.org/wikipedia/en/b/b2/Supa-no-onna-japanese-movie-poster-md.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+        "description": "Supermarket Woman (スーパーの女, Sūpā no onna) is a 1996 Japanese comedy romance film written and directed by Juzo Itami.\nThe film stars Juzo's wife and regular leading-lady Nobuko Miyamoto as a woman who is hired by a failing supermarket to help it compete against an aggressive local rival.",
+        "source": "WIKI",
+        "url": "https://en.wikipedia.org/?curid=10703992",
+        "status": "to-watch",
+        "addedAt": 1797487862786
+      },
+      {
         "id": "wiki:39645774",
         "title": "Love & Mercy",
         "year": "",
         "poster": "https://upload.wikimedia.org/wikipedia/en/5/54/Love_%26_Mercy_%28poster%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-        "description": "Love & Mercy is a 2014 American biographical drama film directed by Bill Pohlad about the Beach Boys' co-founder and leader Brian Wilson and his struggles with mental illness during the 1960s and 1980s. It stars Paul Dano and John Cusack as the young and older Wilson, respectively, with Elizabeth Banks as his second wife Melinda Ledbetter and Paul Giamatti as his psychologist Dr.",
         "source": "WIKI",
         "url": "https://en.wikipedia.org/?curid=39645774",
+        "description": "Love & Mercy is a 2014 American biographical drama film directed by Bill Pohlad about the Beach Boys' co-founder and leader Brian Wilson and his struggles with mental illness during the 1960s and 1980s. It stars Paul Dano and John Cusack as the young and older Wilson, respectively, with Elizabeth Banks as his second wife Melinda Ledbetter and Paul Giamatti as his psychologist Dr.",
+        "dealId": "",
         "status": "finished",
         "addedAt": 1797487694640
       },
