@@ -1,7 +1,18 @@
 {
   "version": 1,
   "items": {
-    "movie": [],
+    "movie": [
+      {
+        "id": "wiki:20669",
+        "title": "My Neighbor Totoro",
+        "year": "",
+        "poster": "https://upload.wikimedia.org/wikipedia/en/0/02/My_Neighbor_Totoro_-_Tonari_no_Totoro_%28Movie_Poster%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+        "source": "WIKI",
+        "url": "https://en.wikipedia.org/?curid=20669",
+        "status": "to-watch",
+        "addedAt": 1797485517129
+      }
+    ],
     "tv": [],
     "anime": [],
     "game": []
