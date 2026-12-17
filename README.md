@@ -26,16 +26,18 @@ MEDIA/TRACK                                  v0.1 / LOCAL / 14:32
  MOVIES  03 total · 01 watch · 01 progress · 01 done      [?] help
 ```
 
-There are four tabs (movie / tv / anime / game). Searching calls a public database and adds a result to that tab. Each entry's status cycles through `to-watch → in-progress → finished`.
+There are four tabs (movie / tv / anime / game). Searching calls a public database and adds a result to that tab. The top search result is shown as a larger card with its poster, year and description so it's easy to confirm before adding. Lists can be shown as rows or as a poster grid (`g` or the `[ grid ]` toggle). Each entry's status cycles through `to-watch → in-progress → finished`.
 
 ## Data sources (all keyless, CORS-enabled)
 
 | Tab | API |
 | --- | --- |
-| Movies | [Wikipedia API](https://www.mediawiki.org/wiki/API:Main_page) (`pageimages`, with `pilicense=any` for poster art) |
+| Movies | [Wikipedia API](https://www.mediawiki.org/wiki/API:Main_page) — results are filtered to pages in `... films` categories, with posters (`pilicense=any`) and intro text |
 | TV | [TVMaze](https://www.tvmaze.com/api) |
 | Anime | [AniList GraphQL](https://docs.anilist.co/) (falls back to [Jikan v4](https://jikan.moe/)) |
-| Games | [CheapShark](https://www.cheapshark.com/api/1.0) |
+| Games | [CheapShark](https://www.cheapshark.com/api/1.0) — metadata description is filled from its deal-detail endpoint |
+
+Every search result carries a `description` field (intro/synopsis/summary where the source provides one), used by the enlarged top-result card and available for later features.
 
 If a search is unavailable (rate limit / offline / CORS issue), the app still lets you add the typed title manually. Titles can also be clicked through to their source where a URL is available.
 
@@ -50,6 +52,7 @@ space      cycle status
 1 2 3      set status directly
 d          remove entry
 [ ]        previous / next tab
+g          toggle list / grid view
 ?          toggle help
 ```
 

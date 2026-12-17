@@ -5,6 +5,7 @@
   const TOKEN_KEY = 'media-track.github-token';
   const PENDING_KEY = 'media-track.pending';
   const BASE_KEY = 'media-track.base';
+  const VIEW_KEY = 'media-track.view';
   const REPO = 'toralol/media-track';
   const CONTENTS_URL = 'https://api.github.com/repos/' + REPO + '/contents/data.json';
   const RAW_URL = 'https://raw.githubusercontent.com/' + REPO + '/main/data.json';
@@ -36,6 +37,8 @@
     importBtn: $('#importBtn'),
     importInput: $('#importInput'),
     clearBtn: $('#clearBtn'),
+    viewToggle: $('#viewToggle'),
+    listWrap: $('.list-wrap'),
     token: $('#token'),
     saveToken: $('#saveToken'),
     syncNow: $('#syncNow'),
@@ -62,6 +65,7 @@
   let lastSynced = 0;
   let pushTimer = null;
   let baseItems = loadBase();
+  let view = localStorage.getItem(VIEW_KEY) === 'grid' ? 'grid' : 'list';
 
   /* ---------- persistence ---------- */
 
@@ -80,6 +84,8 @@
       poster: String(raw.poster || ''),
       source: String(raw.source || 'MANUAL'),
       url: String(raw.url || ''),
+      description: String(raw.description || ''),
+      dealId: String(raw.dealId || ''),
       status: STATUSES.includes(raw.status) ? raw.status : 'to-watch',
       addedAt: Number(raw.addedAt) || Date.now()
     };
@@ -370,6 +376,13 @@
   const tabById = (id) => TABS.find((t) => t.id === id);
   const currentItems = () => state.items[state.active];
 
+  function plainText(html) {
+    if (!html) return '';
+    const div = document.createElement('div');
+    div.innerHTML = String(html).replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n');
+    return (div.textContent || '').replace(/\s*\n\s*/g, '\n').replace(/[ \t]+/g, ' ').trim();
+  }
+
   function countStatus(items) {
     const counts = { 'to-watch': 0, 'in-progress': 0, finished: 0 };
     items.forEach((it) => { counts[it.status]++; });
@@ -422,6 +435,9 @@
     els.listTitle.textContent = tab.label;
     els.search.placeholder = 'search ' + tab.noun + '...';
     els.sourceLabel.textContent = tab.source;
+    els.list.classList.toggle('grid', view === 'grid');
+    els.listWrap.classList.toggle('grid-view', view === 'grid');
+    els.viewToggle.textContent = view === 'grid' ? '[ list ]' : '[ grid ]';
 
     if (selected >= items.length) selected = Math.max(0, items.length - 1);
 
@@ -430,7 +446,7 @@
       els.empty.hidden = false;
     } else {
       els.empty.hidden = true;
-      els.list.innerHTML = items.map(rowHtml).join('');
+      els.list.innerHTML = items.map(view === 'grid' ? cardHtml : rowHtml).join('');
     }
 
     const counts = countStatus(items);
@@ -446,6 +462,20 @@
       <span class="meta">${esc(item.year)}</span>
       <span class="src">${esc(item.source)}</span>
       <button class="del" data-act="delete" type="button" title="Remove" aria-label="Remove ${esc(item.title)}">x</button>
+    </div>`;
+  }
+
+  function cardHtml(item, i) {
+    const poster = posterUrl(item.poster);
+    const meta = [item.year, item.source].filter(Boolean).join(' · ');
+    return `<div class="card status-${item.status}${i === selected ? ' selected' : ''}" data-index="${i}" role="listitem">
+      <span class="card-poster">${poster ? `<img src="${esc(poster)}" alt="" loading="lazy">` : '<span>&middot;</span>'}</span>
+      <span class="card-title" title="${esc(item.title)}">${esc(item.title)}</span>
+      <span class="card-meta">${esc(meta)}</span>
+      <span class="card-actions">
+        <button class="mark status-${item.status}" data-act="status" type="button" title="Cycle status" aria-label="Status: ${item.status}">${MARKS[item.status]}</button>
+        <button class="del" data-act="delete" type="button" title="Remove" aria-label="Remove ${esc(item.title)}">x</button>
+      </span>
     </div>`;
   }
 
@@ -509,7 +539,22 @@
     if (!results.length && !note) html += '<div class="rnote">no matches</div>';
 
     results.forEach((r, i) => {
-      html += `<div class="result${i === resultIndex ? ' selected' : ''}" data-i="${i}">
+      const sel = i === resultIndex ? ' selected' : '';
+      if (i === 0) {
+        const poster = posterUrl(r.poster);
+        const meta = [r.year, r.source].filter(Boolean).join(' · ');
+        html += `<div class="result featured${sel}" data-i="0">
+          <span class="featured-poster">${poster ? `<img src="${esc(poster)}" alt="">` : '<span>&middot;</span>'}</span>
+          <span class="featured-info">
+            <span class="featured-title" title="${esc(r.title)}">${esc(r.title)}</span>
+            <span class="featured-meta">${esc(meta)}</span>
+            <span class="featured-desc">${esc(r.description || 'No description available.')}</span>
+          </span>
+          <span class="radd">+</span>
+        </div>`;
+        return;
+      }
+      html += `<div class="result${sel}" data-i="${i}">
         <span class="rnum">${pad(i + 1)}</span>
         <span class="rtitle" title="${esc(r.title)}">${esc(r.title)}</span>
         <span class="ryear">${esc(r.year)}</span>
@@ -542,6 +587,25 @@
     resultIndex = 0;
   }
 
+  async function enrichResult(item) {
+    if (!item || item.description) return;
+    if (item.source === 'CHEAPSHARK' && item.dealId) {
+      try {
+        const res = await fetch('https://www.cheapshark.com/api/1.0/deals?id=' + item.dealId);
+        if (!res.ok) return;
+        const g = (await res.json()).gameInfo || {};
+        const bits = [
+          g.publisher && g.publisher !== 'N/A' ? 'by ' + g.publisher : '',
+          g.releaseDate ? 'released ' + new Date(g.releaseDate * 1000).getUTCFullYear() : '',
+          g.steamRatingText && g.steamRatingText !== 'N/A' ? g.steamRatingText + ' (' + g.steamRatingPercent + '%)' : ''
+        ].filter(Boolean);
+        item.description = bits.join(' · ');
+      } catch (_) {
+        /* description is optional */
+      }
+    }
+  }
+
   async function runSearch(q) {
     if (abort) abort.abort();
     const controller = new AbortController();
@@ -553,6 +617,11 @@
       results = found;
       resultIndex = 0;
       renderResults();
+      if (found.length) {
+        enrichResult(found[0]).then(() => {
+          if (mySeq === seq && results[0] === found[0]) renderResults();
+        });
+      }
     } catch (err) {
       if (err && err.name === 'AbortError') return;
       if (mySeq !== seq) return;
@@ -597,8 +666,9 @@
     const term = /\b(film|movie)\b/i.test(q) ? q : q + ' film';
     const url = 'https://en.wikipedia.org/w/api.php?action=query&generator=search'
       + '&gsrsearch=' + encodeURIComponent(term)
-      + '&gsrnamespace=0&gsrlimit=10&prop=pageimages&piprop=thumbnail'
-      + '&pithumbsize=300&pilicense=any&format=json&origin=*';
+      + '&gsrnamespace=0&gsrlimit=10&prop=pageimages%7Ccategories%7Cextracts&piprop=thumbnail'
+      + '&pithumbsize=300&pilicense=any&cllimit=max&exintro=1&explaintext=1&exsentences=2'
+      + '&format=json&origin=*';
     const data = await fetchJson(url, signal);
     const skip = /\(soundtrack\)|\(novel\)|\(album\)|\(video game\)|\(series\)|filmography|^list of/i;
     const stop = new Set(['the', 'of', 'and', 'a', 'an', 'in', 'on', 'film', 'movie']);
@@ -609,6 +679,8 @@
       .sort((a, b) => (a.index || 0) - (b.index || 0))
       .filter((p) => {
         if (skip.test(p.title)) return false;
+        const isFilm = (p.categories || []).some((c) => / films$/i.test(c.title));
+        if (!isFilm) return false;
         const title = p.title.toLowerCase();
         return tokens.filter((t) => title.includes(t)).length >= needed;
       });
@@ -622,6 +694,7 @@
         title,
         year: y ? y[1] : '',
         poster: p.thumbnail && p.thumbnail.source || '',
+        description: plainText(p.extract),
         source: 'WIKI',
         url: 'https://en.wikipedia.org/?curid=' + p.pageid
       };
@@ -637,6 +710,7 @@
         title: s.name,
         year: (s.premiered || '').slice(0, 4),
         poster: s.image && s.image.medium || '',
+        description: plainText(s.summary),
         source: 'TVMAZE',
         url: s.url || ''
       };
@@ -653,7 +727,7 @@
   }
 
   async function searchAniList(q, signal) {
-    const query = 'query($q:String){Page(perPage:10){media(search:$q,type:ANIME){id title{english romaji} seasonYear coverImage{medium} siteUrl}}}';
+    const query = 'query($q:String){Page(perPage:10){media(search:$q,type:ANIME){id title{english romaji} seasonYear coverImage{medium} description siteUrl}}}';
     const res = await fetch('https://graphql.anilist.co', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -668,6 +742,7 @@
       title: a.title.english || a.title.romaji,
       year: a.seasonYear ? String(a.seasonYear) : '',
       poster: a.coverImage && a.coverImage.medium || '',
+      description: plainText(a.description),
       source: 'ANILIST',
       url: a.siteUrl || ''
     }));
@@ -680,6 +755,7 @@
       title: a.title_english || a.title,
       year: a.year ? String(a.year) : '',
       poster: a.images && a.images.jpg && a.images.jpg.image_url || '',
+      description: plainText(a.synopsis),
       source: 'JIKAN',
       url: a.url || ''
     }));
@@ -696,6 +772,8 @@
         title: g.external || g.name || g.internalName,
         year: g.releaseDate ? String(new Date(g.releaseDate * 1000).getUTCFullYear()) : '',
         poster: thumb,
+        description: '',
+        dealId: String(g.cheapestDealID || ''),
         source: 'CHEAPSHARK',
         url: app ? 'https://store.steampowered.com/app/' + app : ''
       };
@@ -755,7 +833,7 @@
   });
 
   els.list.addEventListener('click', (e) => {
-    const row = e.target.closest('.row');
+    const row = e.target.closest('.row, .card');
     if (!row) return;
     const i = Number(row.dataset.index);
     const act = e.target.closest('[data-act]');
@@ -807,6 +885,13 @@
     flash('library cleared');
   });
 
+  function toggleView() {
+    view = view === 'grid' ? 'list' : 'grid';
+    try { localStorage.setItem(VIEW_KEY, view); } catch (_) {}
+    render();
+  }
+
+  els.viewToggle.addEventListener('click', toggleView);
   els.saveToken.addEventListener('click', saveToken);
   els.syncNow.addEventListener('click', () => {
     if (dirty && token) pushShared();
@@ -835,9 +920,10 @@
       return;
     }
 
-    const typing = document.activeElement === els.search || document.activeElement === els.token;
+    const active = document.activeElement;
+    const typing = active === els.search || active === els.token || (active && active.tagName === 'BUTTON');
     if (typing) {
-      if (document.activeElement === els.token && e.key === 'Enter') {
+      if (active === els.token && e.key === 'Enter') {
         saveToken();
         e.preventDefault();
         return;
@@ -873,6 +959,7 @@
       case 'd': case 'Delete': case 'Backspace': removeItem(selected); e.preventDefault(); break;
       case '[': switchTab(-1); e.preventDefault(); break;
       case ']': switchTab(1); e.preventDefault(); break;
+      case 'g': toggleView(); e.preventDefault(); break;
       case '?': els.help.hidden = false; els.closeHelp.focus(); e.preventDefault(); break;
       default: break;
     }
