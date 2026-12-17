@@ -14,7 +14,18 @@
       }
     ],
     "tv": [],
-    "anime": [],
+    "anime": [
+      {
+        "id": "anilist:227",
+        "title": "FLCL",
+        "year": "2000",
+        "poster": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/small/bx227-qOB9ZhVvNnqO.jpg",
+        "source": "ANILIST",
+        "url": "https://anilist.co/anime/227",
+        "status": "to-watch",
+        "addedAt": 1797485655604
+      }
+    ],
     "game": []
   }
 }
