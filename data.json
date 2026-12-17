@@ -9,6 +9,8 @@
         "poster": "https://upload.wikimedia.org/wikipedia/en/0/02/My_Neighbor_Totoro_-_Tonari_no_Totoro_%28Movie_Poster%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
         "source": "WIKI",
         "url": "https://en.wikipedia.org/?curid=20669",
+        "description": "",
+        "dealId": "",
         "status": "finished",
         "addedAt": 1797485587299
       }
@@ -21,11 +23,24 @@
         "poster": "https://static.tvmaze.com/uploads/images/medium_portrait/468/1171136.jpg",
         "source": "TVMAZE",
         "url": "https://www.tvmaze.com/shows/69104/nirvana-the-band-the-show",
+        "description": "",
+        "dealId": "",
         "status": "in-progress",
         "addedAt": 1797486248246
       }
     ],
     "anime": [
+      {
+        "id": "anilist:416",
+        "title": "Porco Rosso",
+        "year": "1992",
+        "poster": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/small/bx416-oO8Tts2dQtuv.jpg",
+        "description": "Take flight with \"Porco\" Rosso, a valiant World War I flying ace! From tropical Adriatic settings to dazzling aerial maneuvers, this action-adventure from world-renowned animator Hayao Miyazaki is full of humor, courage and chivalry. When \"Porco\" —whose face has been transformed into that of a pig by a mysterious spell— infuriates a band of sky pirates with his aerial heroics, the pirates hire Curtis, a rival pilot, to \"get rid\" of him. On the ground, the two pilots compete for the affections of the beautiful Gina. But it is in the air where the true battles are waged. Will our hero be victorious?\n(Source: Disney)",
+        "source": "ANILIST",
+        "url": "https://anilist.co/anime/416",
+        "status": "to-watch",
+        "addedAt": 1797487538706
+      },
       {
         "id": "anilist:227",
         "title": "FLCL",
@@ -33,6 +48,8 @@
         "poster": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/small/bx227-qOB9ZhVvNnqO.jpg",
         "source": "ANILIST",
         "url": "https://anilist.co/anime/227",
+        "description": "",
+        "dealId": "",
         "status": "in-progress",
         "addedAt": 1797485820847
       },
@@ -43,6 +60,8 @@
         "poster": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/small/bx268-0T6bdW9CzVvz.png",
         "source": "ANILIST",
         "url": "https://anilist.co/anime/268",
+        "description": "",
+        "dealId": "",
         "status": "finished",
         "addedAt": 1797485719824
       }
