@@ -7,9 +7,24 @@
         "title": "Sonic the Hedgehog: The Movie",
         "year": "1996",
         "poster": "https://upload.wikimedia.org/wikipedia/en/3/3f/SonicanimeVHS.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-        "description": "Sonic the Hedgehog (ソニックザヘッジホッグ, Sonikku za Hejjihoggu) or Sonic the Hedgehog: The Movie is a 1996 Japanese two-part original video animation (OVA) based on the Sonic the Hedgehog video games by Sega. It was produced by Studio Pierrot and directed by Kazunori Ikegami.",
         "source": "WIKI",
         "url": "https://en.wikipedia.org/?curid=558882",
+        "description": "Sonic the Hedgehog (ソニックザヘッジホッグ, Sonikku za Hejjihoggu) or Sonic the Hedgehog: The Movie is a 1996 Japanese two-part original video animation (OVA) based on the Sonic the Hedgehog video games by Sega. It was produced by Studio Pierrot and directed by Kazunori Ikegami.",
+        "dealId": "",
+        "score": 0,
+        "manualScore": 0,
+        "scores": {
+          "nao": 0,
+          "roxy": 0
+        },
+        "comments": {
+          "nao": "",
+          "roxy": ""
+        },
+        "player": "",
+        "concurrent": false,
+        "cast": [],
+        "staff": [],
         "status": "finished",
         "addedAt": 1797489048010
       },
@@ -22,6 +37,20 @@
         "url": "https://en.wikipedia.org/?curid=33348296",
         "description": "Love & Loathing & Lulu & Ayano (Japanese: 名前のない女たち, Hepburn: Namae no nai Onnatachi; lit. \"Women Without Names\") is a 2010 Japanese drama film directed by Hisayasu Satō and based on a book by Atsuhiko Nakamura.",
         "dealId": "",
+        "score": 0,
+        "manualScore": 0,
+        "scores": {
+          "nao": 0,
+          "roxy": 0
+        },
+        "comments": {
+          "nao": "",
+          "roxy": ""
+        },
+        "player": "",
+        "concurrent": false,
+        "cast": [],
+        "staff": [],
         "status": "finished",
         "addedAt": 1797487897345
       },
@@ -34,7 +63,21 @@
         "url": "https://en.wikipedia.org/?curid=10703992",
         "description": "Supermarket Woman (スーパーの女, Sūpā no onna) is a 1996 Japanese comedy romance film written and directed by Juzo Itami.\nThe film stars Juzo's wife and regular leading-lady Nobuko Miyamoto as a woman who is hired by a failing supermarket to help it compete against an aggressive local rival.",
         "dealId": "",
-        "status": "in-progress",
+        "score": 0,
+        "manualScore": 0,
+        "scores": {
+          "nao": 0,
+          "roxy": 0
+        },
+        "comments": {
+          "nao": "",
+          "roxy": ""
+        },
+        "player": "",
+        "concurrent": false,
+        "cast": [],
+        "staff": [],
+        "status": "finished",
         "addedAt": 1797487862786
       },
       {
@@ -46,6 +89,20 @@
         "url": "https://en.wikipedia.org/?curid=39645774",
         "description": "Love & Mercy is a 2014 American biographical drama film directed by Bill Pohlad about the Beach Boys' co-founder and leader Brian Wilson and his struggles with mental illness during the 1960s and 1980s. It stars Paul Dano and John Cusack as the young and older Wilson, respectively, with Elizabeth Banks as his second wife Melinda Ledbetter and Paul Giamatti as his psychologist Dr.",
         "dealId": "",
+        "score": 0,
+        "manualScore": 0,
+        "scores": {
+          "nao": 0,
+          "roxy": 0
+        },
+        "comments": {
+          "nao": "",
+          "roxy": ""
+        },
+        "player": "",
+        "concurrent": false,
+        "cast": [],
+        "staff": [],
         "status": "finished",
         "addedAt": 1797487694640
       },
@@ -58,6 +115,20 @@
         "url": "https://en.wikipedia.org/?curid=605939",
         "description": "Akira (Japanese: アキラ, pronounced [aꜜkiɾa]) is a 1988 Japanese animated cyberpunk action thriller film directed by Katsuhiro Otomo, produced by Ryōhei Suzuki and Shunzō Katō, and written by Otomo and Izo Hashimoto, based on Otomo's 1982 manga Akira. Set in a dystopian 2019, it follows Shōtarō Kaneda, the leader of a biker gang whose childhood friend, Tetsuo Shima, acquires powerful telekinetic abilities after colliding with a child esper in a motorcycle accident, eventually threatening an entire military complex in the sprawling futuristic metropolis of Neo-Tokyo.",
         "dealId": "",
+        "score": 0,
+        "manualScore": 0,
+        "scores": {
+          "nao": 0,
+          "roxy": 0
+        },
+        "comments": {
+          "nao": "",
+          "roxy": ""
+        },
+        "player": "",
+        "concurrent": false,
+        "cast": [],
+        "staff": [],
         "status": "to-watch",
         "addedAt": 1797487613713
       },
@@ -70,6 +141,20 @@
         "url": "https://en.wikipedia.org/?curid=490623",
         "description": "Kiki's Delivery Service is a 1989 Japanese animated fantasy film written, produced, and directed by Hayao Miyazaki, based on Eiko Kadono's 1985 novel of the same name. Animated by Studio Ghibli, the film stars Minami Takayama, Rei Sakuma, Kappei Yamaguchi, and Keiko Toda.",
         "dealId": "",
+        "score": 0,
+        "manualScore": 0,
+        "scores": {
+          "nao": 0,
+          "roxy": 0
+        },
+        "comments": {
+          "nao": "",
+          "roxy": ""
+        },
+        "player": "",
+        "concurrent": false,
+        "cast": [],
+        "staff": [],
         "status": "to-watch",
         "addedAt": 1797487575097
       },
@@ -82,6 +167,20 @@
         "url": "https://en.wikipedia.org/?curid=10149834",
         "description": "Ponyo is a 2008 Japanese animated fantasy film written and directed by Hayao Miyazaki. It was animated by Studio Ghibli for the Nippon Television Network, Dentsu, Hakuhodo DY Media Partners, Buena Vista Home Entertainment, Mitsubishi, and distributed by Toho.",
         "dealId": "",
+        "score": 0,
+        "manualScore": 0,
+        "scores": {
+          "nao": 0,
+          "roxy": 0
+        },
+        "comments": {
+          "nao": "",
+          "roxy": ""
+        },
+        "player": "",
+        "concurrent": false,
+        "cast": [],
+        "staff": [],
         "status": "finished",
         "addedAt": 1797487558066
       },
@@ -94,6 +193,20 @@
         "url": "https://en.wikipedia.org/?curid=20669",
         "description": "",
         "dealId": "",
+        "score": 0,
+        "manualScore": 0,
+        "scores": {
+          "nao": 0,
+          "roxy": 0
+        },
+        "comments": {
+          "nao": "",
+          "roxy": ""
+        },
+        "player": "",
+        "concurrent": false,
+        "cast": [],
+        "staff": [],
         "status": "finished",
         "addedAt": 1797485587299
       },
@@ -106,6 +219,20 @@
         "url": "https://en.wikipedia.org/?curid=171160",
         "description": "Porco Rosso (Japanese: 紅の豚, Hepburn: Kurenai no Buta; both lit. 'Red/Crimson Pig') is a 1992 Japanese animated adventure fantasy film written and directed by Hayao Miyazaki, based on his 1989 manga Hikōtei Jidai. The film stars the voices of Shūichirō Moriyama, Tokiko Kato, Akemi Okamura and Akio Otsuka.",
         "dealId": "",
+        "score": 0,
+        "manualScore": 0,
+        "scores": {
+          "nao": 0,
+          "roxy": 0
+        },
+        "comments": {
+          "nao": "",
+          "roxy": ""
+        },
+        "player": "",
+        "concurrent": false,
+        "cast": [],
+        "staff": [],
         "status": "to-watch",
         "addedAt": 1797487566505
       }
@@ -120,6 +247,20 @@
         "url": "https://www.tvmaze.com/shows/171/how-i-met-your-mother",
         "description": "How I Met Your Mother is a comedy about Ted and how he fell in love. It all starts when Ted's best friend, Marshall drops the bombshell that he's going to propose to his long-time girlfriend, Lilya kindergarten teacher. At that moment, Ted realizes that he had better get a move on if he too hopes to find true love. Helping him in his quest is Barney a friend with endless, sometimes outrageous opinions, a penchant for suits and a foolproof way to meet women. When Ted meets Robin he's sure it's love at first sight, but destiny may have something else in store.",
         "dealId": "",
+        "score": 0,
+        "manualScore": 0,
+        "scores": {
+          "nao": 0,
+          "roxy": 0
+        },
+        "comments": {
+          "nao": "",
+          "roxy": ""
+        },
+        "player": "",
+        "concurrent": false,
+        "cast": [],
+        "staff": [],
         "status": "to-watch",
         "addedAt": 1797487638449
       },
@@ -132,6 +273,20 @@
         "url": "https://www.tvmaze.com/shows/69104/nirvana-the-band-the-show",
         "description": "",
         "dealId": "",
+        "score": 0,
+        "manualScore": 0,
+        "scores": {
+          "nao": 0,
+          "roxy": 0
+        },
+        "comments": {
+          "nao": "",
+          "roxy": ""
+        },
+        "player": "",
+        "concurrent": false,
+        "cast": [],
+        "staff": [],
         "status": "in-progress",
         "addedAt": 1797486248246
       }
@@ -146,6 +301,20 @@
         "url": "https://anilist.co/anime/1",
         "description": "Enter a world in the distant future, where Bounty Hunters roam the solar system. Spike and Jet, bounty hunting partners, set out on journeys in an ever struggling effort to win bounty rewards to survive.\nWhile traveling, they meet up with other very interesting people. Could Faye, the beautiful and ridiculously poor gambler, Edward, the computer genius, and Ein, the engineered dog be a good addition to the group?",
         "dealId": "",
+        "score": 0,
+        "manualScore": 0,
+        "scores": {
+          "nao": 0,
+          "roxy": 0
+        },
+        "comments": {
+          "nao": "",
+          "roxy": ""
+        },
+        "player": "",
+        "concurrent": false,
+        "cast": [],
+        "staff": [],
         "status": "to-watch",
         "addedAt": 1797488985753
       },
@@ -158,6 +327,20 @@
         "url": "https://anilist.co/anime/650",
         "description": "Rally Vincent knows her weapons well, while her partner Minne May Hopkins loves to play with explosives. The pair run a gun-shop illegally and one day Bill Collins of the ATF, blackmails Rally and Minnie May into working for the ATF. Little do they know, that they are getting involved in a mission larger than they could imagine.\n(Source: Anime News Network)",
         "dealId": "",
+        "score": 0,
+        "manualScore": 0,
+        "scores": {
+          "nao": 0,
+          "roxy": 0
+        },
+        "comments": {
+          "nao": "",
+          "roxy": ""
+        },
+        "player": "",
+        "concurrent": false,
+        "cast": [],
+        "staff": [],
         "status": "to-watch",
         "addedAt": 1797488965154
       },
@@ -170,6 +353,20 @@
         "url": "https://anilist.co/anime/975",
         "description": "This is not so much a story as it is a slice of life. Or rather, it is a look into portions of the life of a girl named Alpha, together with the people around her. Alpha runs a little cafe on the outskirts of Yokohama. There are almost no customers, but Alpha does not mind at all since she has the occasional company of the old man who runs the gasoline stand down the road, as well as that of his grandson Takahiro. This is a Yokohama of the future, when the sea covers most of the land and roads have disappeared under sand or water. Alpha is in fact a robot, looking after the cafe during her owner's indefinite leave of absence.\n(Source: AniDB)",
         "dealId": "",
+        "score": 0,
+        "manualScore": 0,
+        "scores": {
+          "nao": 0,
+          "roxy": 0
+        },
+        "comments": {
+          "nao": "",
+          "roxy": ""
+        },
+        "player": "",
+        "concurrent": false,
+        "cast": [],
+        "staff": [],
         "status": "to-watch",
         "addedAt": 1797487592010
       },
@@ -182,6 +379,20 @@
         "url": "https://anilist.co/anime/227",
         "description": "",
         "dealId": "",
+        "score": 0,
+        "manualScore": 0,
+        "scores": {
+          "nao": 0,
+          "roxy": 0
+        },
+        "comments": {
+          "nao": "",
+          "roxy": ""
+        },
+        "player": "",
+        "concurrent": false,
+        "cast": [],
+        "staff": [],
         "status": "in-progress",
         "addedAt": 1797485820847
       },
@@ -194,6 +405,20 @@
         "url": "https://anilist.co/anime/268",
         "description": "",
         "dealId": "",
+        "score": 0,
+        "manualScore": 0,
+        "scores": {
+          "nao": 0,
+          "roxy": 0
+        },
+        "comments": {
+          "nao": "",
+          "roxy": ""
+        },
+        "player": "",
+        "concurrent": false,
+        "cast": [],
+        "staff": [],
         "status": "finished",
         "addedAt": 1797485719824
       }
