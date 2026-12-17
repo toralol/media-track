@@ -3,6 +3,17 @@
   "items": {
     "movie": [
       {
+        "id": "wiki:558882",
+        "title": "Sonic the Hedgehog: The Movie",
+        "year": "",
+        "poster": "https://upload.wikimedia.org/wikipedia/en/3/3f/SonicanimeVHS.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+        "description": "Sonic the Hedgehog (ソニックザヘッジホッグ, Sonikku za Hejjihoggu) or Sonic the Hedgehog: The Movie is a 1996 Japanese two-part original video animation (OVA) based on the Sonic the Hedgehog video games by Sega. It was produced by Studio Pierrot and directed by Kazunori Ikegami.",
+        "source": "WIKI",
+        "url": "https://en.wikipedia.org/?curid=558882",
+        "status": "to-watch",
+        "addedAt": 1797489048010
+      },
+      {
         "id": "wiki:33348296",
         "title": "Love & Loathing & Lulu & Ayano",
         "year": "",
