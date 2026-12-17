@@ -158,6 +158,11 @@
       status: STATUSES.includes(raw.status) ? raw.status : 'to-watch',
       addedAt: Number(raw.addedAt) || Date.now()
     };
+    if (item.posters.some((p) => ['XL', 'L', 'M'].includes(p.label))) {
+      const hq = String(item.poster).replace('/cover/small/', '/cover/large/').replace('/cover/medium/', '/cover/large/');
+      item.poster = hq;
+      item.posters = [{ label: item.source === 'ANILIST' ? 'ANILIST' : 'POSTER', url: hq }];
+    }
     recomputeScore(item);
     return item;
   }
@@ -457,13 +462,6 @@
 
   const tabById = (id) => TABS.find((t) => t.id === id);
   const currentItems = () => state.items[state.active];
-
-  function coverOptions(img) {
-    if (!img) return [];
-    return [['XL', img.extraLarge], ['L', img.large], ['M', img.medium]]
-      .filter((x) => x[1])
-      .map((x) => ({ label: x[0], url: x[1] }));
-  }
 
   function plainText(html) {
     if (!html) return '';
@@ -957,13 +955,14 @@
     const data = await res.json();
     const media = data.data && data.data.Page && data.data.Page.media || [];
     return media.map((a) => {
-      const covers = coverOptions(a.coverImage);
+      const img = a.coverImage || {};
+      const best = img.extraLarge || img.large || img.medium || '';
       return {
         id: 'anilist:' + a.id,
         title: a.title.english || a.title.romaji,
         year: a.seasonYear ? String(a.seasonYear) : '',
-        poster: covers.length ? covers[0].url : '',
-        posters: covers,
+        poster: best,
+        posters: best ? [{ label: 'ANILIST', url: best }] : [],
         description: plainText(a.description),
         source: 'ANILIST',
         url: a.siteUrl || ''
@@ -1085,11 +1084,12 @@
     els.infoDesc.textContent = item.description || 'No description available.';
     els.infoLink.innerHTML = item.url ? `<a href="${esc(item.url)}" target="_blank" rel="noopener">source &nearr;</a>` : '';
 
-    const posterRow = item.posters.length > 1
-      ? `<div class="info-row"><span class="info-label">POSTER</span><span class="player-buttons">
-          ${item.posters.map((p) => `<button class="player-btn${item.poster === p.url ? ' active' : ''}" data-poster="${esc(p.url)}" type="button">${esc(p.label)}</button>`).join('')}
-        </span></div>`
-      : '';
+    const posterRow = `<div class="info-row"><span class="info-label">POSTER</span><span>
+        <span class="player-buttons">
+          ${item.posters.map((p, idx) => `<button class="player-btn${item.poster === p.url ? ' active' : ''}" data-poster="${idx}" type="button" title="${esc(p.url)}">${esc(p.label)}</button>`).join('')}
+        </span>
+        <span class="poster-add"><input class="poster-url" data-custom-poster placeholder="paste image URL" aria-label="Alternative poster URL"><button class="player-btn" data-add-poster type="button">[ add ]</button></span>
+      </span></div>`;
     const gameExtras = state.active === 'game'
       ? `<div class="info-row"><span class="info-label">PLAYER</span><span class="player-buttons">
           ${['roxy', 'nao', 'together'].map((p) => `<button class="player-btn${item.player === p ? ' active' : ''}" data-player="${p}" type="button">${p.toUpperCase()}</button>`).join('')}
@@ -1111,9 +1111,10 @@
 
   async function enrichCredits(item) {
     if (!item.id.startsWith('tvmaze:') && !item.id.startsWith('anilist:')) return;
-    if (item.id.startsWith('tvmaze:') && (item.cast.length || item.staff.length)) return;
+    if (item.id.startsWith('tvmaze:') && (item.cast.length || item.staff.length) && item.posters.length > 1) return;
     const lowPoster = !item.posters.length || /\/cover\/(small|medium)\//.test(item.poster);
-    if (item.id.startsWith('anilist:') && !lowPoster && item.cast.length) return;
+    const needsMal = item.id.startsWith('anilist:') && !item.posters.some((p) => p.label === 'MAL');
+    if (item.id.startsWith('anilist:') && !lowPoster && !needsMal && item.cast.length) return;
     if (item.id.startsWith('tvmaze:')) {
       const id = item.id.slice(7);
       try {
@@ -1132,10 +1133,22 @@
           if (c.person && c.person.name) byType[type].add(c.person.name);
         });
         item.staff = Object.keys(byType).flatMap((type) => [...byType[type]].map((name) => ({ name, role: type }))).slice(0, 12);
+
+        try {
+          const images = await (await fetch('https://api.tvmaze.com/shows/' + id + '/images')).json();
+          const urls = (Array.isArray(images) ? images : [])
+            .filter((im) => im.type === 'poster' && im.resolutions && im.resolutions.original)
+            .map((im) => im.resolutions.original.url)
+            .filter((u, i, arr) => arr.indexOf(u) === i)
+            .slice(0, 5);
+          urls.forEach((url, i) => {
+            if (!item.posters.some((p) => p.url === url)) item.posters.push({ label: 'TVMAZE ' + (i + 1), url });
+          });
+        } catch (_) {}
       } catch (_) {}
     } else if (item.id.startsWith('anilist:')) {
       const id = Number(item.id.slice(8));
-      const query = 'query($id:Int){Media(id:$id,type:ANIME){coverImage{extraLarge large medium} characters(perPage:8){edges{role node{name{full}}}} staff(perPage:8){edges{role node{name{full}}}}}}';
+      const query = 'query($id:Int){Media(id:$id,type:ANIME){idMal coverImage{extraLarge large medium} characters(perPage:8){edges{role node{name{full}}}} staff(perPage:8){edges{role node{name{full}}}}}}';
       try {
         const res = await fetch('https://graphql.anilist.co', {
           method: 'POST',
@@ -1144,10 +1157,18 @@
         });
         const j = await res.json();
         const media = j.data && j.data.Media || {};
-        const covers = coverOptions(media.coverImage);
-        if (covers.length) {
-          item.posters = covers;
-          if (lowPoster || !item.poster) item.poster = covers[0].url;
+        const img = media.coverImage || {};
+        const best = img.extraLarge || img.large || img.medium || '';
+        if (best && (lowPoster || !item.poster)) {
+          item.poster = best;
+          item.posters = [{ label: 'ANILIST', url: best }].concat(item.posters.filter((p) => p.label !== 'ANILIST'));
+        }
+        if (!item.posters.some((p) => p.label === 'MAL') && media.idMal) {
+          try {
+            const mal = await (await fetch('https://api.jikan.moe/v4/anime/' + media.idMal)).json();
+            const alt = mal.data && mal.data.images && mal.data.images.jpg && mal.data.images.jpg.image_url;
+            if (alt && !item.posters.some((p) => p.url === alt)) item.posters.push({ label: 'MAL', url: alt });
+          } catch (_) {}
         }
         if (!item.cast.length && !item.staff.length) {
           item.cast = ((media.characters && media.characters.edges) || []).map((e) => ({ name: e.node && e.node.name && e.node.name.full || '', role: e.role || '' })).filter((x) => x.name);
@@ -1276,8 +1297,19 @@
     if (!item) return;
     const poster = e.target.closest('[data-poster]');
     if (poster) {
-      item.poster = poster.dataset.poster;
-      persist(); render(); renderInfo();
+      const choice = item.posters[Number(poster.dataset.poster)];
+      if (choice) { item.poster = choice.url; persist(); render(); renderInfo(); }
+      return;
+    }
+    if (e.target.closest('[data-add-poster]')) {
+      const input = els.info.querySelector('[data-custom-poster]');
+      const url = input && input.value.trim();
+      if (url && /^https?:\/\//i.test(url)) {
+        const n = item.posters.filter((p) => p.label.startsWith('CUSTOM')).length + 1;
+        item.posters.push({ label: 'CUSTOM ' + n, url });
+        item.poster = url;
+        persist(); render(); renderInfo();
+      }
       return;
     }
     const player = e.target.closest('[data-player]');
