@@ -31,17 +31,6 @@
     ],
     "anime": [
       {
-        "id": "anilist:416",
-        "title": "Porco Rosso",
-        "year": "1992",
-        "poster": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/small/bx416-oO8Tts2dQtuv.jpg",
-        "description": "Take flight with \"Porco\" Rosso, a valiant World War I flying ace! From tropical Adriatic settings to dazzling aerial maneuvers, this action-adventure from world-renowned animator Hayao Miyazaki is full of humor, courage and chivalry. When \"Porco\" —whose face has been transformed into that of a pig by a mysterious spell— infuriates a band of sky pirates with his aerial heroics, the pirates hire Curtis, a rival pilot, to \"get rid\" of him. On the ground, the two pilots compete for the affections of the beautiful Gina. But it is in the air where the true battles are waged. Will our hero be victorious?\n(Source: Disney)",
-        "source": "ANILIST",
-        "url": "https://anilist.co/anime/416",
-        "status": "to-watch",
-        "addedAt": 1797487538706
-      },
-      {
         "id": "anilist:227",
         "title": "FLCL",
         "year": "2000",
