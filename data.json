@@ -683,7 +683,7 @@
             "url": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/small/bx227-qOB9ZhVvNnqO.jpg"
           }
         ],
-        "postersLoaded": false,
+        "postersLoaded": true,
         "source": "ANILIST",
         "url": "https://anilist.co/anime/227",
         "description": "",
