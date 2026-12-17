@@ -60,6 +60,7 @@
           <input id="search" type="search" placeholder="search movies..." autocomplete="off" spellcheck="false" aria-label="Search for media to add">
           <span class="bar-meta" id="sourceLabel">WIKIPEDIA</span>
           <button id="viewToggle" class="view-toggle" type="button" title="Toggle grid view">[ grid ]</button>
+          <button id="sortToggle" class="view-toggle" type="button" title="Click: change sort field, shift-click: reverse">[ sort: added ↓ ]</button>
         </div>
 
         <div id="results" class="results" hidden></div>
@@ -69,6 +70,7 @@
             <span></span><span></span>
             <span id="listTitle">MOVIES</span>
             <span class="col-year">YEAR</span>
+            <span class="col-score">SCORE</span>
             <span class="col-src">SOURCE</span>
             <span></span>
           </div>
@@ -100,10 +102,13 @@
         <kbd>d</kbd><span>remove entry</span>
         <kbd>[ ]</kbd><span>previous / next tab</span>
         <kbd>g</kbd><span>toggle list / grid view</span>
+        <kbd>s</kbd><span>cycle sort field (shift: reverse)</span>
+        <kbd>+ / -</kbd><span>raise / lower score</span>
+        <kbd>0</kbd><span>clear score</span>
         <kbd>?</kbd><span>toggle this help</span>
       </div>
       <div class="panel-title spaced">SOURCES</div>
-      <div class="help-sources">MOVIES &rarr; Wikipedia &nbsp; TV &rarr; TVMaze &nbsp; ANIME &rarr; AniList &nbsp; GAMES &rarr; CheapShark</div>
+      <div class="help-sources">MOVIES &amp; GAMES &rarr; Wikipedia + Wikidata &nbsp; TV &rarr; TVMaze &nbsp; ANIME &rarr; AniList</div>
       <div class="panel-title spaced">NOTE</div>
       <div class="help-sources">The list is shared through data.json in the repo. Anyone reads it; saving edits needs a GitHub token with write access, entered in the SYNC panel and kept only in this browser. Open tabs refresh every 15s.</div>
       <button id="closeHelp" class="close-help" type="button">[ esc ] close</button>

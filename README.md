@@ -32,10 +32,10 @@ There are four tabs (movie / tv / anime / game). Searching calls a public databa
 
 | Tab | API |
 | --- | --- |
-| Movies | [Wikipedia API](https://www.mediawiki.org/wiki/API:Main_page) — results are filtered to pages in `... films` categories, with posters (`pilicense=any`) and intro text |
+| Movies | [Wikipedia API](https://www.mediawiki.org/wiki/API:Main_page) + [Wikidata](https://www.wikidata.org/w/api.php) — `... films` category filter, posters (`pilicense=any`), intro text, and release years from P577 |
 | TV | [TVMaze](https://www.tvmaze.com/api) |
 | Anime | [AniList GraphQL](https://docs.anilist.co/) (falls back to [Jikan v4](https://jikan.moe/)) |
-| Games | [CheapShark](https://www.cheapshark.com/api/1.0) — metadata description is filled from its deal-detail endpoint |
+| Games | Wikipedia + Wikidata — filtered to `... video games` categories, with cover art, intro text and release years |
 
 Every search result carries a `description` field (intro/synopsis/summary where the source provides one), used by the enlarged top-result card and available for later features.
 
@@ -53,6 +53,9 @@ space      cycle status
 d          remove entry
 [ ]        previous / next tab
 g          toggle list / grid view
+s          cycle sort: added / title / score / year (shift reverses)
++ / -      raise / lower score on selected entry
+0          clear score
 ?          toggle help
 ```
 
@@ -92,8 +95,8 @@ No build command, no dependencies, no secrets. To update, just push changes.
 
 ## Notes / possible extensions
 
-- CheapShark is a deals database, so games that are not currently discounted may not appear in search; the manual option covers those.
+- Game search uses Wikipedia's video-game categories, so obscure or very new titles may need the manual option.
 - Swap Wikipedia for TMDB or OMDb if you want richer movie metadata (requires storing an API key client-side, which is public — fine for a personal prototype, not for secrets).
-- Swap CheapShark for RAWG/IGDB for deeper game metadata (also key-based).
+- Swap the Wikipedia sources for RAWG/IGDB (key-based) if you want richer scores and metadata later.
 - Concurrent edits are safe: each writer merges its local changes onto the latest committed file (three-way merge against the last synced snapshot), and a GitHub 409 triggers an automatic re-read/re-merge/retry. Same-item edits go to the most recent writer.
 - Export/import remains available for backups and for moving the list between accounts.

@@ -6,6 +6,7 @@
   const PENDING_KEY = 'media-track.pending';
   const BASE_KEY = 'media-track.base';
   const VIEW_KEY = 'media-track.view';
+  const SORT_KEY = 'media-track.sort';
   const REPO = 'toralol/media-track';
   const CONTENTS_URL = 'https://api.github.com/repos/' + REPO + '/contents/data.json';
   const RAW_URL = 'https://raw.githubusercontent.com/' + REPO + '/main/data.json';
@@ -18,7 +19,7 @@
     { id: 'movie', label: 'MOVIES', noun: 'movies', source: 'WIKIPEDIA', search: searchMovies },
     { id: 'tv', label: 'TV', noun: 'series', source: 'TVMAZE', search: searchTV },
     { id: 'anime', label: 'ANIME', noun: 'anime', source: 'ANILIST', search: searchAnime },
-    { id: 'game', label: 'GAMES', noun: 'games', source: 'CHEAPSHARK', search: searchGames }
+    { id: 'game', label: 'GAMES', noun: 'games', source: 'WIKIPEDIA', search: searchGames }
   ];
 
   const $ = (sel) => document.querySelector(sel);
@@ -38,6 +39,7 @@
     importInput: $('#importInput'),
     clearBtn: $('#clearBtn'),
     viewToggle: $('#viewToggle'),
+    sortToggle: $('#sortToggle'),
     listWrap: $('.list-wrap'),
     token: $('#token'),
     saveToken: $('#saveToken'),
@@ -67,6 +69,17 @@
   let baseItems = loadBase();
   let view = localStorage.getItem(VIEW_KEY) === 'grid' ? 'grid' : 'list';
 
+  function loadSort() {
+    try {
+      const s = JSON.parse(localStorage.getItem(SORT_KEY));
+      if (s && ['added', 'title', 'score', 'year'].includes(s.field)) {
+        return { field: s.field, dir: s.dir === 'asc' ? 'asc' : 'desc' };
+      }
+    } catch (_) {}
+    return { field: 'added', dir: 'desc' };
+  }
+  let sort = loadSort();
+
   /* ---------- persistence ---------- */
 
   function blank() {
@@ -86,6 +99,7 @@
       url: String(raw.url || ''),
       description: String(raw.description || ''),
       dealId: String(raw.dealId || ''),
+      score: Math.max(0, Math.min(10, Number(raw.score) || 0)),
       status: STATUSES.includes(raw.status) ? raw.status : 'to-watch',
       addedAt: Number(raw.addedAt) || Date.now()
     };
@@ -389,6 +403,46 @@
     return counts;
   }
 
+  function sortedEntries() {
+    const entries = currentItems().map((item, i) => ({ item, i }));
+    const value = (e) => {
+      if (sort.field === 'title') return String(e.item.title).toLowerCase();
+      if (sort.field === 'score') return Number(e.item.score) || 0;
+      if (sort.field === 'year') return String(e.item.year || '');
+      return Number(e.item.addedAt) || 0;
+    };
+    const numeric = sort.field === 'score' || sort.field === 'added';
+    entries.sort((a, b) => {
+      const av = value(a);
+      const bv = value(b);
+      let cmp = numeric ? av - bv : (av < bv ? -1 : av > bv ? 1 : 0);
+      if (sort.dir === 'desc') cmp = -cmp;
+      return cmp || a.i - b.i;
+    });
+    return entries;
+  }
+
+  function changeScore(i, delta) {
+    const item = currentItems()[i];
+    if (!item) return;
+    const next = delta === 'clear' ? 0 : Math.max(0, Math.min(10, (Number(item.score) || 0) + delta));
+    if (next === (Number(item.score) || 0)) return;
+    item.score = next;
+    persist();
+    render();
+  }
+
+  function cycleSort(reverse) {
+    if (reverse) {
+      sort.dir = sort.dir === 'asc' ? 'desc' : 'asc';
+    } else {
+      const fields = ['added', 'title', 'score', 'year'];
+      sort.field = fields[(fields.indexOf(sort.field) + 1) % fields.length];
+    }
+    try { localStorage.setItem(SORT_KEY, JSON.stringify(sort)); } catch (_) {}
+    render();
+  }
+
   function posterUrl(url) {
     if (!url) return '';
     return String(url).replace(/^http:\/\//, 'https://');
@@ -438,6 +492,7 @@
     els.list.classList.toggle('grid', view === 'grid');
     els.listWrap.classList.toggle('grid-view', view === 'grid');
     els.viewToggle.textContent = view === 'grid' ? '[ list ]' : '[ grid ]';
+    els.sortToggle.textContent = `[ sort: ${sort.field} ${sort.dir === 'asc' ? '↑' : '↓'} ]`;
 
     if (selected >= items.length) selected = Math.max(0, items.length - 1);
 
@@ -446,11 +501,17 @@
       els.empty.hidden = false;
     } else {
       els.empty.hidden = true;
-      els.list.innerHTML = items.map(view === 'grid' ? cardHtml : rowHtml).join('');
+      const renderItem = view === 'grid' ? cardHtml : rowHtml;
+      els.list.innerHTML = sortedEntries().map((e) => renderItem(e.item, e.i)).join('');
     }
 
     const counts = countStatus(items);
     els.statusLeft.textContent = `${tab.label}  ${pad(items.length)} total  ·  ${pad(counts['to-watch'])} ${LABELS['to-watch']}  ·  ${pad(counts['in-progress'])} ${LABELS['in-progress']}  ·  ${pad(counts.finished)} ${LABELS.finished}`;
+  }
+
+  function scoreHtml(item) {
+    const s = Number(item.score) || 0;
+    return `<button class="score${s ? ' has-score' : ''}" data-act="score" type="button" title="Score ${s}/10 — click to raise, shift-click to lower, 0 to clear" aria-label="Score ${s} out of 10">${s ? pad(s) : '--'}</button>`;
   }
 
   function rowHtml(item, i) {
@@ -460,6 +521,7 @@
       <button class="mark status-${item.status}" data-act="status" type="button" title="Cycle status" aria-label="Status: ${item.status}">${MARKS[item.status]}</button>
       <span class="title" title="${esc(item.title)}">${esc(item.title)}</span>
       <span class="meta">${esc(item.year)}</span>
+      ${scoreHtml(item)}
       <span class="src">${esc(item.source)}</span>
       <button class="del" data-act="delete" type="button" title="Remove" aria-label="Remove ${esc(item.title)}">x</button>
     </div>`;
@@ -474,6 +536,7 @@
       <span class="card-meta">${esc(meta)}</span>
       <span class="card-actions">
         <button class="mark status-${item.status}" data-act="status" type="button" title="Cycle status" aria-label="Status: ${item.status}">${MARKS[item.status]}</button>
+        ${scoreHtml(item)}
         <button class="del" data-act="delete" type="button" title="Remove" aria-label="Remove ${esc(item.title)}">x</button>
       </span>
     </div>`;
@@ -482,13 +545,17 @@
   /* ---------- list actions ---------- */
 
   function moveSel(delta) {
-    const items = currentItems();
-    if (!items.length) return;
-    const next = Math.min(items.length - 1, Math.max(0, selected + delta));
-    if (next === selected) return;
-    els.list.children[selected] && els.list.children[selected].classList.remove('selected');
-    selected = next;
-    const row = els.list.children[selected];
+    const entries = sortedEntries();
+    if (!entries.length) return;
+    let pos = entries.findIndex((e) => e.i === selected);
+    if (pos < 0) pos = 0;
+    const nextPos = Math.min(entries.length - 1, Math.max(0, pos + delta));
+    const nextIndex = entries[nextPos].i;
+    if (nextIndex === selected) return;
+    const old = els.list.querySelector(`[data-index="${selected}"]`);
+    if (old) old.classList.remove('selected');
+    selected = nextIndex;
+    const row = els.list.querySelector(`[data-index="${selected}"]`);
     if (row) {
       row.classList.add('selected');
       row.scrollIntoView({ block: 'nearest' });
@@ -662,11 +729,36 @@
     return res.json();
   }
 
+  async function applyWikidataYears(found, signal) {
+    const ids = found.map((f) => f.qid).filter(Boolean);
+    if (ids.length && !(signal && signal.aborted)) {
+      try {
+        const wd = await fetchJson('https://www.wikidata.org/w/api.php?action=wbgetentities&ids='
+          + encodeURIComponent(ids.join('|')) + '&props=claims&format=json&origin=*', signal);
+        const years = {};
+        Object.values(wd.entities || {}).forEach((e) => {
+          const claim = e.claims && e.claims.P577 && e.claims.P577[0];
+          const time = claim && claim.mainsnak && claim.mainsnak.datavalue
+            && claim.mainsnak.datavalue.value && claim.mainsnak.datavalue.value.time;
+          if (time) {
+            const m = String(time).match(/^\+((?:19|20)\d{2})/);
+            if (m) years[e.id] = m[1];
+          }
+        });
+        found.forEach((f) => { if (years[f.qid]) f.year = years[f.qid]; });
+      } catch (_) {
+        /* fall back to title / intro year */
+      }
+    }
+    found.forEach((f) => { delete f.qid; });
+    return found;
+  }
+
   async function searchMovies(q, signal) {
     const term = /\b(film|movie)\b/i.test(q) ? q : q + ' film';
     const url = 'https://en.wikipedia.org/w/api.php?action=query&generator=search'
       + '&gsrsearch=' + encodeURIComponent(term)
-      + '&gsrnamespace=0&gsrlimit=10&prop=pageimages%7Ccategories%7Cextracts&piprop=thumbnail'
+      + '&gsrnamespace=0&gsrlimit=10&prop=pageprops%7Cpageimages%7Ccategories%7Cextracts&piprop=thumbnail'
       + '&pithumbsize=300&pilicense=any&cllimit=max&exintro=1&explaintext=1&exsentences=2'
       + '&format=json&origin=*';
     const data = await fetchJson(url, signal);
@@ -684,21 +776,26 @@
         const title = p.title.toLowerCase();
         return tokens.filter((t) => title.includes(t)).length >= needed;
       });
-    return pages.map((p) => {
+    const found = pages.map((p) => {
       const y = p.title.match(/\(((?:19|20)\d{2})(?:\s+film)?\)/i);
+      const description = plainText(p.extract);
+      const fromText = description.match(/\b((?:19|20)\d{2})\b/);
       const title = p.title.replace(/\s*\((?:19|20)\d{2}(?:\s+film)?\)\s*/gi, ' ')
         .replace(/\s*\((?:film|movie)\)\s*$/i, '')
         .replace(/\s+/g, ' ').trim();
       return {
         id: 'wiki:' + p.pageid,
         title,
-        year: y ? y[1] : '',
+        year: y ? y[1] : (fromText ? fromText[1] : ''),
         poster: p.thumbnail && p.thumbnail.source || '',
-        description: plainText(p.extract),
+        description,
         source: 'WIKI',
-        url: 'https://en.wikipedia.org/?curid=' + p.pageid
+        url: 'https://en.wikipedia.org/?curid=' + p.pageid,
+        qid: p.pageprops && p.pageprops.wikibase_item || ''
       };
     });
+
+    return applyWikidataYears(found, signal);
   }
 
   async function searchTV(q, signal) {
@@ -762,22 +859,44 @@
   }
 
   async function searchGames(q, signal) {
-    const data = await fetchJson('https://www.cheapshark.com/api/1.0/games?title=' + encodeURIComponent(q) + '&limit=10', signal);
-    return (data || []).map((g) => {
-      let thumb = String(g.thumb || '');
-      if (thumb && !/^https?:\/\//.test(thumb)) thumb = 'https://www.cheapshark.com' + thumb;
-      const app = g.steamAppID || g.info && g.info[0] && g.info[0].steamAppID;
+    const term = /\b(game|games)\b/i.test(q) ? q : q + ' video game';
+    const url = 'https://en.wikipedia.org/w/api.php?action=query&generator=search'
+      + '&gsrsearch=' + encodeURIComponent(term)
+      + '&gsrnamespace=0&gsrlimit=10&prop=pageprops%7Cpageimages%7Ccategories%7Cextracts&piprop=thumbnail'
+      + '&pithumbsize=300&pilicense=any&cllimit=max&exintro=1&explaintext=1&exsentences=2'
+      + '&format=json&origin=*';
+    const data = await fetchJson(url, signal);
+    const stop = new Set(['the', 'of', 'and', 'a', 'an', 'in', 'on', 'video', 'game', 'games']);
+    const tokens = q.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ')
+      .split(/\s+/).filter((t) => t.length > 1 && !stop.has(t));
+    const needed = Math.max(1, Math.ceil(tokens.length * 0.6));
+    const pages = Object.values(data.query && data.query.pages || {})
+      .sort((a, b) => (a.index || 0) - (b.index || 0))
+      .filter((p) => {
+        if (/\b(movie|film)\b|\(disambiguation\)|^list of/i.test(p.title)) return false;
+        if (!(p.categories || []).some((c) => / video games$/i.test(c.title))) return false;
+        const title = p.title.toLowerCase();
+        return tokens.filter((t) => title.includes(t)).length >= needed;
+      });
+    const found = pages.map((p) => {
+      const y = p.title.match(/\(((?:19|20)\d{2})(?:\s+video game)?\)/i);
+      const description = plainText(p.extract);
+      const fromText = description.match(/\b((?:19|20)\d{2})\b/);
+      const title = p.title.replace(/\s*\((?:19|20)\d{2}(?:\s+video game)?\)\s*/gi, ' ')
+        .replace(/\s*\((?:video game|game)\)\s*$/i, '')
+        .replace(/\s+/g, ' ').trim();
       return {
-        id: 'cheapshark:' + g.gameID,
-        title: g.external || g.name || g.internalName,
-        year: g.releaseDate ? String(new Date(g.releaseDate * 1000).getUTCFullYear()) : '',
-        poster: thumb,
-        description: '',
-        dealId: String(g.cheapestDealID || ''),
-        source: 'CHEAPSHARK',
-        url: app ? 'https://store.steampowered.com/app/' + app : ''
+        id: 'wiki:' + p.pageid,
+        title,
+        year: y ? y[1] : (fromText ? fromText[1] : ''),
+        poster: p.thumbnail && p.thumbnail.source || '',
+        description,
+        source: 'WIKI',
+        url: 'https://en.wikipedia.org/?curid=' + p.pageid,
+        qid: p.pageprops && p.pageprops.wikibase_item || ''
       };
     });
+    return applyWikidataYears(found, signal);
   }
 
   /* ---------- data controls ---------- */
@@ -840,6 +959,7 @@
     selected = i;
     if (act && act.dataset.act === 'status') cycleStatus(i);
     else if (act && act.dataset.act === 'delete') removeItem(i);
+    else if (act && act.dataset.act === 'score') changeScore(i, e.shiftKey ? -1 : 1);
     else render();
   });
 
@@ -892,6 +1012,7 @@
   }
 
   els.viewToggle.addEventListener('click', toggleView);
+  els.sortToggle.addEventListener('click', (e) => cycleSort(e.shiftKey));
   els.saveToken.addEventListener('click', saveToken);
   els.syncNow.addEventListener('click', () => {
     if (dirty && token) pushShared();
@@ -960,6 +1081,11 @@
       case '[': switchTab(-1); e.preventDefault(); break;
       case ']': switchTab(1); e.preventDefault(); break;
       case 'g': toggleView(); e.preventDefault(); break;
+      case 's': cycleSort(e.shiftKey); e.preventDefault(); break;
+      case 'S': cycleSort(true); e.preventDefault(); break;
+      case '+': case '=': changeScore(selected, 1); e.preventDefault(); break;
+      case '-': changeScore(selected, -1); e.preventDefault(); break;
+      case '0': changeScore(selected, 'clear'); e.preventDefault(); break;
       case '?': els.help.hidden = false; els.closeHelp.focus(); e.preventDefault(); break;
       default: break;
     }
