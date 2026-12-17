@@ -112,6 +112,14 @@
     item.score = Number(item.manualScore) > 0 ? Number(item.manualScore) : auto;
   }
 
+  function cleanPosters(list, fallback) {
+    const out = Array.isArray(list)
+      ? list.filter((x) => x && x.url).map((x) => ({ label: String(x.label || 'POSTER'), url: String(x.url) }))
+      : [];
+    if (!out.length && fallback) out.push({ label: 'POSTER', url: String(fallback) });
+    return out;
+  }
+
   function cleanCredits(list) {
     return Array.isArray(list)
       ? list.filter((x) => x && x.name).map((x) => ({ name: String(x.name), role: String(x.role || '') }))
@@ -128,6 +136,7 @@
       title,
       year: String(raw.year || ''),
       poster: String(raw.poster || ''),
+      posters: cleanPosters(raw.posters, String(raw.poster || '')),
       source: String(raw.source || 'MANUAL'),
       url: String(raw.url || ''),
       description: String(raw.description || ''),
@@ -448,6 +457,13 @@
 
   const tabById = (id) => TABS.find((t) => t.id === id);
   const currentItems = () => state.items[state.active];
+
+  function coverOptions(img) {
+    if (!img) return [];
+    return [['XL', img.extraLarge], ['L', img.large], ['M', img.medium]]
+      .filter((x) => x[1])
+      .map((x) => ({ label: x[0], url: x[1] }));
+  }
 
   function plainText(html) {
     if (!html) return '';
@@ -930,7 +946,7 @@
   }
 
   async function searchAniList(q, signal) {
-    const query = 'query($q:String){Page(perPage:10){media(search:$q,type:ANIME){id title{english romaji} seasonYear coverImage{medium} description siteUrl}}}';
+    const query = 'query($q:String){Page(perPage:10){media(search:$q,type:ANIME){id title{english romaji} seasonYear coverImage{extraLarge large medium} description siteUrl}}}';
     const res = await fetch('https://graphql.anilist.co', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -940,15 +956,19 @@
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
     const media = data.data && data.data.Page && data.data.Page.media || [];
-    return media.map((a) => ({
-      id: 'anilist:' + a.id,
-      title: a.title.english || a.title.romaji,
-      year: a.seasonYear ? String(a.seasonYear) : '',
-      poster: a.coverImage && a.coverImage.medium || '',
-      description: plainText(a.description),
-      source: 'ANILIST',
-      url: a.siteUrl || ''
-    }));
+    return media.map((a) => {
+      const covers = coverOptions(a.coverImage);
+      return {
+        id: 'anilist:' + a.id,
+        title: a.title.english || a.title.romaji,
+        year: a.seasonYear ? String(a.seasonYear) : '',
+        poster: covers.length ? covers[0].url : '',
+        posters: covers,
+        description: plainText(a.description),
+        source: 'ANILIST',
+        url: a.siteUrl || ''
+      };
+    });
   }
 
   async function searchJikan(q, signal) {
@@ -1065,16 +1085,20 @@
     els.infoDesc.textContent = item.description || 'No description available.';
     els.infoLink.innerHTML = item.url ? `<a href="${esc(item.url)}" target="_blank" rel="noopener">source &nearr;</a>` : '';
 
-    if (state.active === 'game') {
-      els.infoExtra.innerHTML = `<div class="info-row"><span class="info-label">PLAYER</span><span class="player-buttons">
-        ${['roxy', 'nao', 'together'].map((p) => `<button class="player-btn${item.player === p ? ' active' : ''}" data-player="${p}" type="button">${p.toUpperCase()}</button>`).join('')}
-      </span></div>
-      <div class="info-row"><span class="info-label">SECTION</span><span class="player-buttons">
-        <button class="player-btn${item.concurrent ? ' active' : ''}" data-toggle="concurrent" type="button">${item.concurrent ? '✓ CONCURRENT' : 'CONCURRENT'}</button>
-      </span></div>`;
-    } else {
-      els.infoExtra.innerHTML = '';
-    }
+    const posterRow = item.posters.length > 1
+      ? `<div class="info-row"><span class="info-label">POSTER</span><span class="player-buttons">
+          ${item.posters.map((p) => `<button class="player-btn${item.poster === p.url ? ' active' : ''}" data-poster="${esc(p.url)}" type="button">${esc(p.label)}</button>`).join('')}
+        </span></div>`
+      : '';
+    const gameExtras = state.active === 'game'
+      ? `<div class="info-row"><span class="info-label">PLAYER</span><span class="player-buttons">
+          ${['roxy', 'nao', 'together'].map((p) => `<button class="player-btn${item.player === p ? ' active' : ''}" data-player="${p}" type="button">${p.toUpperCase()}</button>`).join('')}
+        </span></div>
+        <div class="info-row"><span class="info-label">SECTION</span><span class="player-buttons">
+          <button class="player-btn${item.concurrent ? ' active' : ''}" data-toggle="concurrent" type="button">${item.concurrent ? '✓ CONCURRENT' : 'CONCURRENT'}</button>
+        </span></div>`
+      : '';
+    els.infoExtra.innerHTML = posterRow + gameExtras;
 
     els.infoCredits.innerHTML = `<div class="info-credits-cols">${creditsHtml(item.cast, 'CAST')}${creditsHtml(item.staff, 'STAFF')}</div>`;
     const kind = Number(item.manualScore) > 0 ? 'manual' : 'average of Nao + Roxy';
@@ -1086,7 +1110,10 @@
   }
 
   async function enrichCredits(item) {
-    if (item.cast.length || item.staff.length) return;
+    if (!item.id.startsWith('tvmaze:') && !item.id.startsWith('anilist:')) return;
+    if (item.id.startsWith('tvmaze:') && (item.cast.length || item.staff.length)) return;
+    const lowPoster = !item.posters.length || /\/cover\/(small|medium)\//.test(item.poster);
+    if (item.id.startsWith('anilist:') && !lowPoster && item.cast.length) return;
     if (item.id.startsWith('tvmaze:')) {
       const id = item.id.slice(7);
       try {
@@ -1108,7 +1135,7 @@
       } catch (_) {}
     } else if (item.id.startsWith('anilist:')) {
       const id = Number(item.id.slice(8));
-      const query = 'query($id:Int){Media(id:$id,type:ANIME){characters(perPage:8){edges{role node{name{full}}}} staff(perPage:8){edges{role node{name{full}}}}}}';
+      const query = 'query($id:Int){Media(id:$id,type:ANIME){coverImage{extraLarge large medium} characters(perPage:8){edges{role node{name{full}}}} staff(perPage:8){edges{role node{name{full}}}}}}';
       try {
         const res = await fetch('https://graphql.anilist.co', {
           method: 'POST',
@@ -1117,11 +1144,18 @@
         });
         const j = await res.json();
         const media = j.data && j.data.Media || {};
-        item.cast = ((media.characters && media.characters.edges) || []).map((e) => ({ name: e.node && e.node.name && e.node.name.full || '', role: e.role || '' })).filter((x) => x.name);
-        item.staff = ((media.staff && media.staff.edges) || []).map((e) => ({ name: e.node && e.node.name && e.node.name.full || '', role: e.role || '' })).filter((x) => x.name);
+        const covers = coverOptions(media.coverImage);
+        if (covers.length) {
+          item.posters = covers;
+          if (lowPoster || !item.poster) item.poster = covers[0].url;
+        }
+        if (!item.cast.length && !item.staff.length) {
+          item.cast = ((media.characters && media.characters.edges) || []).map((e) => ({ name: e.node && e.node.name && e.node.name.full || '', role: e.role || '' })).filter((x) => x.name);
+          item.staff = ((media.staff && media.staff.edges) || []).map((e) => ({ name: e.node && e.node.name && e.node.name.full || '', role: e.role || '' })).filter((x) => x.name);
+        }
       } catch (_) {}
     }
-    if (item.cast.length || item.staff.length) persist();
+    if (item.cast.length || item.staff.length || item.posters.length > 1) persist();
   }
 
   function openInfo(i) {
@@ -1240,6 +1274,12 @@
     if (e.target === els.info) { closeInfo(); return; }
     const item = currentItems()[infoIndex];
     if (!item) return;
+    const poster = e.target.closest('[data-poster]');
+    if (poster) {
+      item.poster = poster.dataset.poster;
+      persist(); render(); renderInfo();
+      return;
+    }
     const player = e.target.closest('[data-player]');
     if (player) {
       item.player = player.dataset.player;
