@@ -184,7 +184,7 @@
   }
 
   function itemsPayload() {
-    return JSON.stringify({ version: 1, items: state.items }, null, 2);
+    return JSON.stringify({ version: 2, items: state.items }, null, 2);
   }
 
   function normalizeItems(raw) {
@@ -231,7 +231,7 @@
   function writeSharedContent(items, sha) {
     const body = {
       message: 'Sync media list from web',
-      content: b64(JSON.stringify({ version: 1, items }, null, 2)),
+      content: b64(JSON.stringify({ version: 2, items }, null, 2)),
       branch: 'main'
     };
     if (sha) body.sha = sha;

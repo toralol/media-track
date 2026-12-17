@@ -5,7 +5,7 @@ A minimalist, monochrome, terminal-inspired tracker for movies, TV, anime and ga
 ## Layout
 
 ```
-MEDIA/TRACK                                  v0.1 / LOCAL / 14:32
+MEDIA/TRACK                                  v0.2 / LOCAL / 14:32
 ┌──────────────┬──────────────────────────────────────────────┐
 │ LIBRARY      │ > search movies...                  WIKIPEDIA│
 │ > MOVIES  03 │ ┌──────────────────────────────────────────┐ │
