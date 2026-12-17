@@ -7,9 +7,10 @@
         "title": "Akira",
         "year": "1988",
         "poster": "https://upload.wikimedia.org/wikipedia/en/5/5d/AKIRA_%281988_poster%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-        "description": "Akira (Japanese: アキラ, pronounced [aꜜkiɾa]) is a 1988 Japanese animated cyberpunk action thriller film directed by Katsuhiro Otomo, produced by Ryōhei Suzuki and Shunzō Katō, and written by Otomo and Izo Hashimoto, based on Otomo's 1982 manga Akira. Set in a dystopian 2019, it follows Shōtarō Kaneda, the leader of a biker gang whose childhood friend, Tetsuo Shima, acquires powerful telekinetic abilities after colliding with a child esper in a motorcycle accident, eventually threatening an entire military complex in the sprawling futuristic metropolis of Neo-Tokyo.",
         "source": "WIKI",
         "url": "https://en.wikipedia.org/?curid=605939",
+        "description": "Akira (Japanese: アキラ, pronounced [aꜜkiɾa]) is a 1988 Japanese animated cyberpunk action thriller film directed by Katsuhiro Otomo, produced by Ryōhei Suzuki and Shunzō Katō, and written by Otomo and Izo Hashimoto, based on Otomo's 1982 manga Akira. Set in a dystopian 2019, it follows Shōtarō Kaneda, the leader of a biker gang whose childhood friend, Tetsuo Shima, acquires powerful telekinetic abilities after colliding with a child esper in a motorcycle accident, eventually threatening an entire military complex in the sprawling futuristic metropolis of Neo-Tokyo.",
+        "dealId": "",
         "status": "to-watch",
         "addedAt": 1797487613713
       },
@@ -63,6 +64,17 @@
       }
     ],
     "tv": [
+      {
+        "id": "tvmaze:171",
+        "title": "How I Met Your Mother",
+        "year": "2005",
+        "poster": "https://static.tvmaze.com/uploads/images/medium_portrait/0/2451.jpg",
+        "description": "How I Met Your Mother is a comedy about Ted and how he fell in love. It all starts when Ted's best friend, Marshall drops the bombshell that he's going to propose to his long-time girlfriend, Lilya kindergarten teacher. At that moment, Ted realizes that he had better get a move on if he too hopes to find true love. Helping him in his quest is Barney a friend with endless, sometimes outrageous opinions, a penchant for suits and a foolproof way to meet women. When Ted meets Robin he's sure it's love at first sight, but destiny may have something else in store.",
+        "source": "TVMAZE",
+        "url": "https://www.tvmaze.com/shows/171/how-i-met-your-mother",
+        "status": "to-watch",
+        "addedAt": 1797487638449
+      },
       {
         "id": "tvmaze:69104",
         "title": "Nirvana The Band The Show",
