@@ -3,14 +3,14 @@
   "items": {
     "movie": [
       {
-        "id": "wiki:11572711",
+        "id": "wiki:3187545",
         "title": "Golden Boy",
-        "year": "1939",
-        "poster": "https://upload.wikimedia.org/wikipedia/en/6/6c/GoldenBoyPoster.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+        "year": "",
+        "poster": "",
         "source": "WIKI",
-        "url": "https://en.wikipedia.org/?curid=11572711",
+        "url": "https://en.wikipedia.org/?curid=3187545",
         "status": "to-watch",
-        "addedAt": 1797485674224
+        "addedAt": 1797485694825
       },
       {
         "id": "wiki:20669",
