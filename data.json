@@ -562,8 +562,12 @@
         "id": "anilist:650",
         "title": "Gunsmith Cats",
         "year": "1995",
-        "poster": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/small/bx650-he0bSyXq2pTz.png",
+        "poster": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx650-he0bSyXq2pTz.png",
         "posters": [
+          {
+            "label": "ANILIST",
+            "url": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx650-he0bSyXq2pTz.png"
+          },
           {
             "label": "POSTER",
             "url": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/small/bx650-he0bSyXq2pTz.png"
@@ -594,8 +598,12 @@
         "id": "anilist:975",
         "title": "Yokohama Shopping Log",
         "year": "1998",
-        "poster": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/small/975-EDNYnBJCctSD.jpg",
+        "poster": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/975-EDNYnBJCctSD.jpg",
         "posters": [
+          {
+            "label": "ANILIST",
+            "url": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/975-EDNYnBJCctSD.jpg"
+          },
           {
             "label": "POSTER",
             "url": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/small/975-EDNYnBJCctSD.jpg"
