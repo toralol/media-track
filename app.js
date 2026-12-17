@@ -137,6 +137,7 @@
       year: String(raw.year || ''),
       poster: String(raw.poster || ''),
       posters: cleanPosters(raw.posters, String(raw.poster || '')),
+      postersLoaded: !!raw.postersLoaded,
       source: String(raw.source || 'MANUAL'),
       url: String(raw.url || ''),
       description: String(raw.description || ''),
@@ -1069,6 +1070,16 @@
 
   let infoIndex = -1;
 
+  function posterGroups(item) {
+    const groups = {};
+    item.posters.forEach((p, idx) => {
+      const source = p.label.replace(/\s*\d+$/, '').toUpperCase();
+      if (!groups[source]) groups[source] = [];
+      groups[source].push({ ...p, idx });
+    });
+    return groups;
+  }
+
   function creditsHtml(list, title) {
     if (!list || !list.length) return `<div><h3>${title}</h3><div class="credit dim">not available</div></div>`;
     return `<div><h3>${title}</h3>${list.slice(0, 12).map((c) => `<div class="credit">${esc(c.name)}${c.role ? ` <span class="role">&mdash; ${esc(c.role)}</span>` : ''}</div>`).join('')}</div>`;
@@ -1084,10 +1095,11 @@
     els.infoDesc.textContent = item.description || 'No description available.';
     els.infoLink.innerHTML = item.url ? `<a href="${esc(item.url)}" target="_blank" rel="noopener">source &nearr;</a>` : '';
 
+    const groups = posterGroups(item);
     const posterRow = `<div class="info-row"><span class="info-label">POSTER</span><span>
-        <span class="player-buttons">
-          ${item.posters.map((p, idx) => `<button class="player-btn${item.poster === p.url ? ' active' : ''}" data-poster="${idx}" type="button" title="${esc(p.url)}">${esc(p.label)}</button>`).join('')}
-        </span>
+        <select class="poster-select" data-poster-select aria-label="Poster source">
+          ${Object.keys(groups).map((source) => `<optgroup label="${esc(source)}">${groups[source].map((p) => `<option value="${p.idx}"${item.poster === p.url ? ' selected' : ''}>${esc(p.label)}</option>`).join('')}</optgroup>`).join('')}
+        </select>
         <span class="poster-add"><input class="poster-url" data-custom-poster placeholder="paste image URL" aria-label="Alternative poster URL"><button class="player-btn" data-add-poster type="button">[ add ]</button></span>
       </span></div>`;
     const gameExtras = state.active === 'game'
@@ -1179,6 +1191,37 @@
     if (item.cast.length || item.staff.length || item.posters.length > 1) persist();
   }
 
+  async function enrichPosters(item) {
+    if (item.postersLoaded) return;
+    const stop = new Set(['the', 'of', 'and', 'a', 'an', 'in', 'on', 'film', 'movie', 'video', 'game', 'games', 'series', 'tv', 'anime']);
+    const tokens = String(item.title).toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ')
+      .split(/\s+/).filter((t) => t.length > 1 && !stop.has(t));
+    if (tokens.length) {
+      const qualifier = state.active === 'movie' ? 'film'
+        : state.active === 'game' ? 'video game'
+          : state.active === 'tv' ? 'TV series' : 'anime';
+      const url = 'https://en.wikipedia.org/w/api.php?action=query&generator=search'
+        + '&gsrsearch=' + encodeURIComponent(item.title + ' ' + qualifier + ' poster')
+        + '&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url&iiurlwidth=500&format=json&origin=*';
+      try {
+        const j = await fetchJson(url);
+        const pages = Object.values(j.query && j.query.pages || {}).sort((a, b) => (a.index || 0) - (b.index || 0));
+        let added = 0;
+        pages.forEach((p) => {
+          if (added >= 3 || !/\.(jpe?g|png|webp)$/i.test(p.title)) return;
+          if (!/(poster|cover|film|movie|jpe?g|png)/i.test(p.title)) return;
+          const info = p.imageinfo && p.imageinfo[0];
+          const u = info && (info.thumburl || info.url);
+          if (!u || u === item.poster || item.posters.some((x) => x.url === u)) return;
+          item.posters.push({ label: 'WIKIMEDIA ' + (added + 1), url: u });
+          added++;
+        });
+      } catch (_) {}
+    }
+    item.postersLoaded = true;
+    persist();
+  }
+
   function openInfo(i) {
     const item = currentItems()[i];
     if (!item) return;
@@ -1187,6 +1230,9 @@
     els.info.hidden = false;
     els.infoClose.focus();
     enrichCredits(item).then(() => {
+      if (!els.info.hidden && currentItems()[infoIndex] === item) renderInfo();
+    });
+    enrichPosters(item).then(() => {
       if (!els.info.hidden && currentItems()[infoIndex] === item) renderInfo();
     });
   }
@@ -1295,12 +1341,6 @@
     if (e.target === els.info) { closeInfo(); return; }
     const item = currentItems()[infoIndex];
     if (!item) return;
-    const poster = e.target.closest('[data-poster]');
-    if (poster) {
-      const choice = item.posters[Number(poster.dataset.poster)];
-      if (choice) { item.poster = choice.url; persist(); render(); renderInfo(); }
-      return;
-    }
     if (e.target.closest('[data-add-poster]')) {
       const input = els.info.querySelector('[data-custom-poster]');
       const url = input && input.value.trim();
@@ -1324,9 +1364,15 @@
     }
   });
   els.info.addEventListener('change', (e) => {
-    const field = e.target.dataset.field;
     const item = currentItems()[infoIndex];
-    if (!field || !item) return;
+    if (!item) return;
+    if (e.target.matches('[data-poster-select]')) {
+      const choice = item.posters[Number(e.target.value)];
+      if (choice) { item.poster = choice.url; persist(); render(); renderInfo(); }
+      return;
+    }
+    const field = e.target.dataset.field;
+    if (!field) return;
     const isNumber = e.target.type === 'number';
     const value = isNumber ? clampScore(e.target.value) : String(e.target.value);
     const parts = field.split('.');
