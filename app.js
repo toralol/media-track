@@ -77,6 +77,7 @@
   let syncError = '';
   let lastSynced = 0;
   let pushTimer = null;
+  let revision = 0;
   let baseItems = loadBase();
   let view = localStorage.getItem(VIEW_KEY) === 'grid' ? 'grid' : 'list';
 
@@ -204,6 +205,7 @@
   /* ---------- shared file sync ---------- */
 
   function persist() {
+    revision++;
     save();
     dirty = true;
     try { localStorage.setItem(PENDING_KEY, '1'); } catch (_) {}
@@ -346,6 +348,7 @@
     if (!token || pushing) return;
     pushing = true;
     pushTimer = null;
+    const startRev = revision;
     updateSyncUI();
     try {
       let merged = null;
@@ -360,8 +363,10 @@
         if (put.ok) {
           baseItems = snapshot(merged);
           saveBase();
-          dirty = false;
-          try { localStorage.setItem(PENDING_KEY, '0'); } catch (_) {}
+          if (revision === startRev) {
+            dirty = false;
+            try { localStorage.setItem(PENDING_KEY, '0'); } catch (_) {}
+          }
           lastSynced = Date.now();
           syncError = '';
           return;
@@ -384,8 +389,11 @@
 
   async function pollShared() {
     if (pushing || dirty || pushTimer) return;
+    const startRev = revision;
     try {
-      applyShared(await fetchSharedForPoll());
+      const remote = await fetchSharedForPoll();
+      if (revision !== startRev || dirty || pushing) return;
+      applyShared(remote);
     } catch (_) {
       /* offline or shared file unavailable — keep the cached copy */
     }
@@ -421,7 +429,11 @@
     els.token.value = '';
     syncError = '';
     if (!dirty) {
-      try { applyShared(await fetchSharedForPoll()); } catch (_) {}
+      const rev = revision;
+      try {
+        const remote = await fetchSharedForPoll();
+        if (revision === rev && !dirty) applyShared(remote);
+      } catch (_) {}
     }
     persist();
     flash('token saved — syncing');
@@ -1345,8 +1357,10 @@
     if (dirty && token) {
       pushShared();
     } else {
+      const rev = revision;
       try {
-        applyShared(await fetchSharedForPoll());
+        const remote = await fetchSharedForPoll();
+        if (revision === rev && !dirty) applyShared(remote);
       } catch (_) {
         /* shared file unavailable — use the cached copy */
       }
