@@ -460,8 +460,12 @@
         "id": "anilist:1",
         "title": "Cowboy Bebop",
         "year": "1998",
-        "poster": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/small/bx1-GCsPm7waJ4kS.png",
+        "poster": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx1-GCsPm7waJ4kS.png",
         "posters": [
+          {
+            "label": "ANILIST",
+            "url": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx1-GCsPm7waJ4kS.png"
+          },
           {
             "label": "POSTER",
             "url": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/small/bx1-GCsPm7waJ4kS.png"
