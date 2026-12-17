@@ -2,6 +2,12 @@
   'use strict';
 
   const STORAGE_KEY = 'media-track.v1';
+  const TOKEN_KEY = 'media-track.github-token';
+  const PENDING_KEY = 'media-track.pending';
+  const REPO = 'toralol/media-track';
+  const CONTENTS_URL = 'https://api.github.com/repos/' + REPO + '/contents/data.json';
+  const RAW_URL = 'https://raw.githubusercontent.com/' + REPO + '/main/data.json';
+  const PAGES_URL = 'https://toralol.github.io/media-track/data.json';
   const STATUSES = ['to-watch', 'in-progress', 'finished'];
   const MARKS = { 'to-watch': '[ ]', 'in-progress': '[~]', finished: '[x]' };
   const LABELS = { 'to-watch': 'watch', 'in-progress': 'progress', finished: 'done' };
@@ -29,6 +35,11 @@
     importBtn: $('#importBtn'),
     importInput: $('#importInput'),
     clearBtn: $('#clearBtn'),
+    token: $('#token'),
+    saveToken: $('#saveToken'),
+    syncNow: $('#syncNow'),
+    syncState: $('#syncState'),
+    syncHint: $('#syncHint'),
     help: $('#help'),
     helpBtn: $('#helpBtn'),
     closeHelp: $('#closeHelp')
@@ -42,6 +53,13 @@
   let flashTimer = null;
   let abort = null;
   let seq = 0;
+
+  let token = localStorage.getItem(TOKEN_KEY) || '';
+  let dirty = localStorage.getItem(PENDING_KEY) === '1';
+  let pushing = false;
+  let syncError = '';
+  let lastSynced = 0;
+  let pushTimer = null;
 
   /* ---------- persistence ---------- */
 
@@ -90,6 +108,156 @@
     } catch (_) {
       flash('warning: local storage unavailable');
     }
+  }
+
+  /* ---------- shared file sync ---------- */
+
+  function persist() {
+    save();
+    dirty = true;
+    try { localStorage.setItem(PENDING_KEY, '1'); } catch (_) {}
+    updateSyncUI();
+    if (token) {
+      clearTimeout(pushTimer);
+      pushTimer = setTimeout(pushShared, 900);
+    }
+  }
+
+  function apiHeaders() {
+    return {
+      Authorization: 'Bearer ' + token,
+      Accept: 'application/vnd.github+json',
+      'Content-Type': 'application/json',
+      'User-Agent': 'media-track'
+    };
+  }
+
+  function b64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (const b of bytes) bin += String.fromCharCode(b);
+    return btoa(bin);
+  }
+
+  function itemsPayload() {
+    return JSON.stringify({ version: 1, items: state.items }, null, 2);
+  }
+
+  function normalizeItems(raw) {
+    const out = { movie: [], tv: [], anime: [], game: [] };
+    if (!raw || typeof raw !== 'object') return out;
+    const src = raw.items && typeof raw.items === 'object' ? raw.items : raw;
+    TABS.forEach((t) => {
+      if (Array.isArray(src[t.id])) out[t.id] = src[t.id].map(cleanItem).filter(Boolean);
+    });
+    return out;
+  }
+
+  async function fetchShared() {
+    let lastError = null;
+    for (const base of [PAGES_URL, RAW_URL]) {
+      try {
+        const res = await fetch(base + '?cb=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) { lastError = new Error('HTTP ' + res.status); continue; }
+        return normalizeItems(await res.json());
+      } catch (err) {
+        lastError = err;
+      }
+    }
+    throw lastError || new Error('shared file unavailable');
+  }
+
+  function applyShared(items) {
+    if (JSON.stringify(items) !== JSON.stringify(state.items)) {
+      const next = blank();
+      next.active = state.active;
+      next.items = items;
+      state = next;
+      const n = currentItems().length;
+      if (selected >= n) selected = Math.max(0, n - 1);
+      save();
+      render();
+    }
+    lastSynced = Date.now();
+    syncError = '';
+    updateSyncUI();
+  }
+
+  async function pushShared() {
+    if (!token || pushing) return;
+    pushing = true;
+    pushTimer = null;
+    updateSyncUI();
+    try {
+      let sha = null;
+      const get = await fetch(CONTENTS_URL + '?cb=' + Date.now(), { headers: apiHeaders() });
+      if (get.ok) sha = (await get.json()).sha;
+      else if (get.status !== 404) throw new Error('HTTP ' + get.status);
+
+      const body = { message: 'Sync media list from web', content: b64(itemsPayload()), branch: 'main' };
+      if (sha) body.sha = sha;
+      const put = await fetch(CONTENTS_URL, { method: 'PUT', headers: apiHeaders(), body: JSON.stringify(body) });
+      if (!put.ok) throw new Error('HTTP ' + put.status);
+
+      dirty = false;
+      try { localStorage.setItem(PENDING_KEY, '0'); } catch (_) {}
+      lastSynced = Date.now();
+      syncError = '';
+    } catch (err) {
+      syncError = err && err.message || 'sync failed';
+    } finally {
+      pushing = false;
+      updateSyncUI();
+      if (dirty && token) {
+        clearTimeout(pushTimer);
+        pushTimer = setTimeout(pushShared, 1500);
+      }
+    }
+  }
+
+  async function pollShared() {
+    if (pushing || dirty || pushTimer) return;
+    try {
+      applyShared(await fetchShared());
+    } catch (_) {
+      /* offline or shared file unavailable — keep the cached copy */
+    }
+  }
+
+  function updateSyncUI() {
+    let text;
+    if (!token) text = 'LOCAL ONLY';
+    else if (pushing) text = 'SYNCING...';
+    else if (dirty) text = 'UNSAVED';
+    else if (syncError) text = 'SYNC ERROR';
+    else text = 'SYNCED' + (lastSynced ? ' ' + new Date(lastSynced).toTimeString().slice(0, 5) : '');
+    els.syncState.textContent = text;
+    els.syncState.classList.toggle('error', !!syncError && !dirty && !pushing);
+    els.syncHint.textContent = !token
+      ? 'Add a token with write access to data.json to share edits.'
+      : (syncError ? syncError + ' — retry with [ sync now ].' : 'Shared file: data.json on main.');
+    els.token.placeholder = token ? 'token saved' : 'github token';
+  }
+
+  async function saveToken() {
+    const t = els.token.value.trim();
+    if (!t) {
+      token = '';
+      try { localStorage.removeItem(TOKEN_KEY); } catch (_) {}
+      els.token.value = '';
+      updateSyncUI();
+      flash('sync token removed');
+      return;
+    }
+    token = t;
+    try { localStorage.setItem(TOKEN_KEY, t); } catch (_) {}
+    els.token.value = '';
+    syncError = '';
+    if (!dirty) {
+      try { applyShared(await fetchShared()); } catch (_) {}
+    }
+    persist();
+    flash('token saved — syncing');
   }
 
   /* ---------- helpers ---------- */
@@ -201,7 +369,7 @@
     const item = currentItems()[i];
     if (!item) return;
     item.status = STATUSES[statusIndex];
-    save();
+    persist();
     render();
   }
 
@@ -209,14 +377,14 @@
     const item = currentItems()[i];
     if (!item) return;
     item.status = STATUSES[(STATUSES.indexOf(item.status) + 1) % STATUSES.length];
-    save();
+    persist();
     render();
   }
 
   function removeItem(i) {
     if (i == null) return;
     currentItems().splice(i, 1);
-    save();
+    persist();
     render();
   }
 
@@ -312,7 +480,7 @@
     seq++;
     if (abort) abort.abort();
     closeResults();
-    save();
+    persist();
     render();
     flash('added: ' + item.title);
   }
@@ -465,7 +633,7 @@
         });
         state = next;
         selected = 0;
-        save();
+        persist();
         render();
         flash('import complete');
       } catch (_) {
@@ -534,9 +702,15 @@
     selected = 0;
     els.search.value = '';
     closeResults();
-    save();
+    persist();
     render();
     flash('library cleared');
+  });
+
+  els.saveToken.addEventListener('click', saveToken);
+  els.syncNow.addEventListener('click', () => {
+    if (dirty && token) pushShared();
+    else pollShared();
   });
 
   els.helpBtn.addEventListener('click', () => {
@@ -561,8 +735,13 @@
       return;
     }
 
-    const typing = document.activeElement === els.search;
+    const typing = document.activeElement === els.search || document.activeElement === els.token;
     if (typing) {
+      if (document.activeElement === els.token && e.key === 'Enter') {
+        saveToken();
+        e.preventDefault();
+        return;
+      }
       if (e.key === 'Escape') {
         els.search.value = '';
         seq++;
@@ -604,7 +783,26 @@
     els.clock.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes());
   }
 
-  tick();
-  setInterval(tick, 30000);
-  render();
+  async function init() {
+    tick();
+    setInterval(tick, 30000);
+    render();
+    updateSyncUI();
+
+    if (dirty && token) {
+      pushShared();
+    } else {
+      try {
+        applyShared(await fetchShared());
+      } catch (_) {
+        /* shared file unavailable — use the cached copy */
+      }
+      if (dirty && token) pushShared();
+    }
+
+    setInterval(pollShared, 15000);
+    window.addEventListener('focus', pollShared);
+  }
+
+  init();
 })();

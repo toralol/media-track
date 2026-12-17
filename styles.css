@@ -114,6 +114,26 @@ button { cursor: pointer; }
 .ov-value { color: var(--fg); }
 .ov-rule { height: 1px; background: var(--line); margin: 5px 0; }
 
+/* sync */
+.sync-state { color: var(--bright); font-size: 11px; letter-spacing: 0.06em; margin-bottom: 6px; }
+.sync-state.error { color: #aaa; }
+.token-input {
+  width: 100%;
+  padding: 3px 5px;
+  border: 1px solid var(--line);
+  background: #000;
+  color: var(--fg);
+  font: inherit;
+  font-size: 11px;
+  outline: 0;
+}
+.token-input:focus { border-color: #888; }
+.token-input::placeholder { color: var(--faint); }
+.sync-actions { display: flex; gap: 10px; margin: 5px 0 3px; }
+.sync-actions button { border: 0; background: none; padding: 0; color: var(--dim); font-size: 11px; }
+.sync-actions button:hover { color: var(--bright); }
+.sync-hint { color: var(--faint); font-size: 10px; line-height: 1.45; overflow-wrap: anywhere; }
+
 /* data controls */
 .data-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .data-actions button {

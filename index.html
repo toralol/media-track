@@ -33,6 +33,17 @@
         </section>
 
         <section class="panel">
+          <div class="panel-title">SYNC</div>
+          <div id="syncState" class="sync-state">LOADING</div>
+          <input id="token" class="token-input" type="password" placeholder="github token" autocomplete="off" spellcheck="false" aria-label="GitHub token for shared sync">
+          <div class="sync-actions">
+            <button id="saveToken" type="button">[ save ]</button>
+            <button id="syncNow" type="button">[ sync now ]</button>
+          </div>
+          <div id="syncHint" class="sync-hint">Shared list lives in data.json</div>
+        </section>
+
+        <section class="panel">
           <div class="panel-title">DATA</div>
           <div class="data-actions">
             <button id="exportBtn" type="button">[ export ]</button>
@@ -92,7 +103,7 @@
       <div class="panel-title spaced">SOURCES</div>
       <div class="help-sources">MOVIES &rarr; Wikipedia &nbsp; TV &rarr; TVMaze &nbsp; ANIME &rarr; AniList &nbsp; GAMES &rarr; CheapShark</div>
       <div class="panel-title spaced">NOTE</div>
-      <div class="help-sources">No account, no server, no API keys. Your list lives in this browser's local storage. Use export / import to move it.</div>
+      <div class="help-sources">The list is shared through data.json in the repo. Anyone reads it; saving edits needs a GitHub token with write access, entered in the SYNC panel and kept only in this browser. Open tabs refresh every 15s.</div>
       <button id="closeHelp" class="close-help" type="button">[ esc ] close</button>
     </div>
   </div>

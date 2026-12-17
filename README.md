@@ -1,6 +1,6 @@
 # MEDIA/TRACK
 
-A minimalist, monochrome, terminal-inspired tracker for movies, TV, anime and games. Static site — no backend, no build step, no API keys, no account. Your list is saved in the browser's local storage.
+A minimalist, monochrome, terminal-inspired tracker for movies, TV, anime and games. Static site — no build step, no API keys baked in. The shared list lives in `data.json` in this repo; every instance reads it, and browsers with a GitHub token can write to it.
 
 ## Layout
 
@@ -55,6 +55,18 @@ d          remove entry
 
 Clicking a status token cycles it; clicking a row selects it; `x` removes it. The sidebar's DATA section exports/imports a JSON backup and clears the library.
 
+## Shared list (sync)
+
+`data.json` is the source of truth. Every open instance reads it on load and refreshes every 15 seconds (also when you return to the tab). Edits are saved locally immediately; with a token saved they are committed to `data.json` automatically (debounced ~1s).
+
+To enable writing:
+
+1. GitHub → **Settings → Developer settings → Personal access tokens → Fine-grained tokens**.
+2. Generate a token scoped to `toralol/media-track` with **Contents: read and write**.
+3. Paste it into the **SYNC** panel and press `save`.
+
+The token is kept only in that browser's localStorage — it is never written into the site's source or into `data.json`. Clear the field and press `save` to remove it. Without a token the app still works, but edits stay local and the status reads `LOCAL ONLY`.
+
 ## Run locally
 
 Because `fetch` needs a web origin, serve the folder rather than opening `index.html` directly:
@@ -80,4 +92,5 @@ No build command, no dependencies, no secrets. To update, just push changes.
 - CheapShark is a deals database, so games that are not currently discounted may not appear in search; the manual option covers those.
 - Swap Wikipedia for TMDB or OMDb if you want richer movie metadata (requires storing an API key client-side, which is public — fine for a personal prototype, not for secrets).
 - Swap CheapShark for RAWG/IGDB for deeper game metadata (also key-based).
-- Cloud sync would need a small backend; export/import is the lightweight substitute.
+- Concurrent edits can conflict (GitHub returns 409); press `[ sync now ]` to retry after another writer finishes.
+- Export/import remains available for backups and for moving the list between accounts.
