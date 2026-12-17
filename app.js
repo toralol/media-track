@@ -1,0 +1,610 @@
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'media-track.v1';
+  const STATUSES = ['to-watch', 'in-progress', 'finished'];
+  const MARKS = { 'to-watch': '[ ]', 'in-progress': '[~]', finished: '[x]' };
+  const LABELS = { 'to-watch': 'watch', 'in-progress': 'progress', finished: 'done' };
+
+  const TABS = [
+    { id: 'movie', label: 'MOVIES', noun: 'movies', source: 'WIKIPEDIA', search: searchMovies },
+    { id: 'tv', label: 'TV', noun: 'series', source: 'TVMAZE', search: searchTV },
+    { id: 'anime', label: 'ANIME', noun: 'anime', source: 'ANILIST', search: searchAnime },
+    { id: 'game', label: 'GAMES', noun: 'games', source: 'CHEAPSHARK', search: searchGames }
+  ];
+
+  const $ = (sel) => document.querySelector(sel);
+  const els = {
+    nav: $('#nav'),
+    overview: $('#overview'),
+    list: $('#list'),
+    empty: $('#empty'),
+    listTitle: $('#listTitle'),
+    search: $('#search'),
+    sourceLabel: $('#sourceLabel'),
+    results: $('#results'),
+    statusLeft: $('#statusLeft'),
+    clock: $('#clock'),
+    exportBtn: $('#exportBtn'),
+    importBtn: $('#importBtn'),
+    importInput: $('#importInput'),
+    clearBtn: $('#clearBtn'),
+    help: $('#help'),
+    helpBtn: $('#helpBtn'),
+    closeHelp: $('#closeHelp')
+  };
+
+  let state = load();
+  let selected = 0;
+  let results = [];
+  let resultIndex = 0;
+  let searchTimer = null;
+  let flashTimer = null;
+  let abort = null;
+  let seq = 0;
+
+  /* ---------- persistence ---------- */
+
+  function blank() {
+    return { active: 'movie', items: { movie: [], tv: [], anime: [], game: [] } };
+  }
+
+  function cleanItem(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const title = String(raw.title || '').trim();
+    if (!title) return null;
+    return {
+      id: String(raw.id || ('manual:' + Date.now() + Math.random())),
+      title,
+      year: String(raw.year || ''),
+      poster: String(raw.poster || ''),
+      source: String(raw.source || 'MANUAL'),
+      url: String(raw.url || ''),
+      status: STATUSES.includes(raw.status) ? raw.status : 'to-watch',
+      addedAt: Number(raw.addedAt) || Date.now()
+    };
+  }
+
+  function load() {
+    const base = blank();
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return base;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return base;
+      if (TABS.some((t) => t.id === parsed.active)) base.active = parsed.active;
+      TABS.forEach((t) => {
+        if (Array.isArray(parsed.items && parsed.items[t.id])) {
+          base.items[t.id] = parsed.items[t.id].map(cleanItem).filter(Boolean);
+        }
+      });
+    } catch (_) {
+      /* corrupt or unavailable storage: start fresh */
+    }
+    return base;
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (_) {
+      flash('warning: local storage unavailable');
+    }
+  }
+
+  /* ---------- helpers ---------- */
+
+  const pad = (n) => String(n).padStart(2, '0');
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[c]);
+
+  const tabById = (id) => TABS.find((t) => t.id === id);
+  const currentItems = () => state.items[state.active];
+
+  function countStatus(items) {
+    const counts = { 'to-watch': 0, 'in-progress': 0, finished: 0 };
+    items.forEach((it) => { counts[it.status]++; });
+    return counts;
+  }
+
+  function posterUrl(url) {
+    if (!url) return '';
+    return String(url).replace(/^http:\/\//, 'https://');
+  }
+
+  function flash(msg) {
+    clearTimeout(flashTimer);
+    els.statusLeft.textContent = msg;
+    flashTimer = setTimeout(render, 1800);
+  }
+
+  /* ---------- rendering ---------- */
+
+  function render() {
+    clearTimeout(flashTimer);
+    const items = currentItems();
+
+    TABS.forEach((t) => {
+      const btn = els.nav.querySelector(`[data-tab="${t.id}"]`);
+      const active = t.id === state.active;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-current', active ? 'true' : 'false');
+      btn.querySelector('.count').textContent = pad(state.items[t.id].length);
+    });
+
+    const totals = { 'to-watch': 0, 'in-progress': 0, finished: 0 };
+    let all = 0;
+    TABS.forEach((t) => state.items[t.id].forEach((it) => {
+      totals[it.status]++;
+      all++;
+    }));
+
+    els.overview.innerHTML = `
+      <div class="ov-row"><span class="ov-label">entries</span><span class="ov-value">${pad(all)}</span></div>
+      <div class="ov-rule"></div>
+      <div class="ov-row"><span class="ov-label">[ ] to-watch</span><span class="ov-value">${pad(totals['to-watch'])}</span></div>
+      <div class="ov-row"><span class="ov-label">[~] progress</span><span class="ov-value">${pad(totals['in-progress'])}</span></div>
+      <div class="ov-row"><span class="ov-label">[x] finished</span><span class="ov-value">${pad(totals.finished)}</span></div>
+      <div class="ov-rule"></div>
+      ${TABS.map((t) => `<div class="ov-row"><span class="ov-label">${t.label}</span><span class="ov-value">${pad(state.items[t.id].length)}</span></div>`).join('')}
+    `;
+
+    const tab = tabById(state.active);
+    els.listTitle.textContent = tab.label;
+    els.search.placeholder = 'search ' + tab.noun + '...';
+    els.sourceLabel.textContent = tab.source;
+
+    if (selected >= items.length) selected = Math.max(0, items.length - 1);
+
+    if (!items.length) {
+      els.list.innerHTML = '';
+      els.empty.hidden = false;
+    } else {
+      els.empty.hidden = true;
+      els.list.innerHTML = items.map(rowHtml).join('');
+    }
+
+    const counts = countStatus(items);
+    els.statusLeft.textContent = `${tab.label}  ${pad(items.length)} total  ·  ${pad(counts['to-watch'])} ${LABELS['to-watch']}  ·  ${pad(counts['in-progress'])} ${LABELS['in-progress']}  ·  ${pad(counts.finished)} ${LABELS.finished}`;
+  }
+
+  function rowHtml(item, i) {
+    const poster = posterUrl(item.poster);
+    return `<div class="row status-${item.status}${i === selected ? ' selected' : ''}" data-index="${i}" role="listitem">
+      <span class="poster">${poster ? `<img src="${esc(poster)}" alt="" loading="lazy">` : '<span>&middot;</span>'}</span>
+      <button class="mark status-${item.status}" data-act="status" type="button" title="Cycle status" aria-label="Status: ${item.status}">${MARKS[item.status]}</button>
+      <span class="title" title="${esc(item.title)}">${esc(item.title)}</span>
+      <span class="meta">${esc(item.year)}</span>
+      <span class="src">${esc(item.source)}</span>
+      <button class="del" data-act="delete" type="button" title="Remove" aria-label="Remove ${esc(item.title)}">x</button>
+    </div>`;
+  }
+
+  /* ---------- list actions ---------- */
+
+  function moveSel(delta) {
+    const items = currentItems();
+    if (!items.length) return;
+    const next = Math.min(items.length - 1, Math.max(0, selected + delta));
+    if (next === selected) return;
+    els.list.children[selected] && els.list.children[selected].classList.remove('selected');
+    selected = next;
+    const row = els.list.children[selected];
+    if (row) {
+      row.classList.add('selected');
+      row.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  function setStatus(i, statusIndex) {
+    const item = currentItems()[i];
+    if (!item) return;
+    item.status = STATUSES[statusIndex];
+    save();
+    render();
+  }
+
+  function cycleStatus(i) {
+    const item = currentItems()[i];
+    if (!item) return;
+    item.status = STATUSES[(STATUSES.indexOf(item.status) + 1) % STATUSES.length];
+    save();
+    render();
+  }
+
+  function removeItem(i) {
+    if (i == null) return;
+    currentItems().splice(i, 1);
+    save();
+    render();
+  }
+
+  function switchTab(delta) {
+    const idx = TABS.findIndex((t) => t.id === state.active);
+    state.active = TABS[(idx + delta + TABS.length) % TABS.length].id;
+    selected = 0;
+    seq++;
+    if (abort) abort.abort();
+    els.search.value = '';
+    closeResults();
+    save();
+    render();
+  }
+
+  /* ---------- search ---------- */
+
+  function renderResults(note, isError) {
+    els.results.hidden = false;
+    let html = '';
+    if (note) html += `<div class="rnote${isError ? ' error' : ''}">${esc(note)}</div>`;
+    if (!results.length && !note) html += '<div class="rnote">no matches</div>';
+
+    results.forEach((r, i) => {
+      html += `<div class="result${i === resultIndex ? ' selected' : ''}" data-i="${i}">
+        <span class="rnum">${pad(i + 1)}</span>
+        <span class="rtitle" title="${esc(r.title)}">${esc(r.title)}</span>
+        <span class="ryear">${esc(r.year)}</span>
+        <span class="rsrc">${esc(r.source)}</span>
+        <span class="radd">+</span>
+      </div>`;
+    });
+
+    const q = els.search.value.trim();
+    html += `<div class="result manual${resultIndex === results.length ? ' selected' : ''}" data-i="manual">
+      <span class="rnum">+</span>
+      <span class="rtitle">add "${esc(q)}" manually</span>
+      <span class="ryear"></span>
+      <span class="rsrc">MANUAL</span>
+      <span class="radd">+</span>
+    </div>`;
+    els.results.innerHTML = html;
+  }
+
+  function moveResult(delta) {
+    const total = results.length + 1; // +1 for the manual option
+    resultIndex = (resultIndex + delta + total) % total;
+    renderResults();
+  }
+
+  function closeResults() {
+    els.results.hidden = true;
+    els.results.innerHTML = '';
+    results = [];
+    resultIndex = 0;
+  }
+
+  async function runSearch(q) {
+    if (abort) abort.abort();
+    const controller = new AbortController();
+    abort = controller;
+    const mySeq = ++seq;
+    try {
+      const found = await tabById(state.active).search(q, controller.signal);
+      if (mySeq !== seq) return;
+      results = found;
+      resultIndex = 0;
+      renderResults();
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      if (mySeq !== seq) return;
+      results = [];
+      resultIndex = 0;
+      renderResults('search unavailable — add manually instead', true);
+    }
+  }
+
+  function addResult(i) {
+    const q = els.search.value.trim();
+    if (!q) return;
+    const found = i !== 'manual' ? results[i] : null;
+    const item = found ? Object.assign({}, found) : {
+      id: 'manual:' + Date.now() + Math.random(),
+      title: q, year: '', poster: '', source: 'MANUAL', url: ''
+    };
+    item.poster = posterUrl(item.poster);
+    item.status = 'to-watch';
+    item.addedAt = Date.now();
+    currentItems().unshift(item);
+    selected = 0;
+    els.search.value = '';
+    els.search.blur();
+    seq++;
+    if (abort) abort.abort();
+    closeResults();
+    save();
+    render();
+    flash('added: ' + item.title);
+  }
+
+  /* ---------- public API search functions (keyless) ---------- */
+
+  async function fetchJson(url, signal) {
+    const res = await fetch(url, { signal });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }
+
+  async function searchMovies(q, signal) {
+    const term = /\b(film|movie)\b/i.test(q) ? q : q + ' film';
+    const url = 'https://en.wikipedia.org/w/api.php?action=query&generator=search'
+      + '&gsrsearch=' + encodeURIComponent(term)
+      + '&gsrnamespace=0&gsrlimit=10&prop=pageimages&piprop=thumbnail'
+      + '&pithumbsize=300&pilicense=any&format=json&origin=*';
+    const data = await fetchJson(url, signal);
+    const skip = /\(soundtrack\)|\(novel\)|\(album\)|\(video game\)|\(series\)|filmography|^list of/i;
+    const stop = new Set(['the', 'of', 'and', 'a', 'an', 'in', 'on', 'film', 'movie']);
+    const tokens = q.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ')
+      .split(/\s+/).filter((t) => t.length > 1 && !stop.has(t));
+    const needed = Math.max(1, Math.ceil(tokens.length * 0.6));
+    const pages = Object.values(data.query && data.query.pages || {})
+      .sort((a, b) => (a.index || 0) - (b.index || 0))
+      .filter((p) => {
+        if (skip.test(p.title)) return false;
+        const title = p.title.toLowerCase();
+        return tokens.filter((t) => title.includes(t)).length >= needed;
+      });
+    return pages.map((p) => {
+      const y = p.title.match(/\(((?:19|20)\d{2})(?:\s+film)?\)/i);
+      const title = p.title.replace(/\s*\((?:19|20)\d{2}(?:\s+film)?\)\s*/gi, ' ')
+        .replace(/\s*\((?:film|movie)\)\s*$/i, '')
+        .replace(/\s+/g, ' ').trim();
+      return {
+        id: 'wiki:' + p.pageid,
+        title,
+        year: y ? y[1] : '',
+        poster: p.thumbnail && p.thumbnail.source || '',
+        source: 'WIKI',
+        url: 'https://en.wikipedia.org/?curid=' + p.pageid
+      };
+    });
+  }
+
+  async function searchTV(q, signal) {
+    const data = await fetchJson('https://api.tvmaze.com/search/shows?q=' + encodeURIComponent(q), signal);
+    return (data || []).slice(0, 10).map((x) => {
+      const s = x.show;
+      return {
+        id: 'tvmaze:' + s.id,
+        title: s.name,
+        year: (s.premiered || '').slice(0, 4),
+        poster: s.image && s.image.medium || '',
+        source: 'TVMAZE',
+        url: s.url || ''
+      };
+    });
+  }
+
+  async function searchAnime(q, signal) {
+    try {
+      return await searchAniList(q, signal);
+    } catch (err) {
+      if (err && err.name === 'AbortError') throw err;
+      return searchJikan(q, signal);
+    }
+  }
+
+  async function searchAniList(q, signal) {
+    const query = 'query($q:String){Page(perPage:10){media(search:$q,type:ANIME){id title{english romaji} seasonYear coverImage{medium} siteUrl}}}';
+    const res = await fetch('https://graphql.anilist.co', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ query, variables: { q } }),
+      signal
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const media = data.data && data.data.Page && data.data.Page.media || [];
+    return media.map((a) => ({
+      id: 'anilist:' + a.id,
+      title: a.title.english || a.title.romaji,
+      year: a.seasonYear ? String(a.seasonYear) : '',
+      poster: a.coverImage && a.coverImage.medium || '',
+      source: 'ANILIST',
+      url: a.siteUrl || ''
+    }));
+  }
+
+  async function searchJikan(q, signal) {
+    const data = await fetchJson('https://api.jikan.moe/v4/anime?q=' + encodeURIComponent(q) + '&limit=10', signal);
+    return (data.data || []).map((a) => ({
+      id: 'jikan:' + a.mal_id,
+      title: a.title_english || a.title,
+      year: a.year ? String(a.year) : '',
+      poster: a.images && a.images.jpg && a.images.jpg.image_url || '',
+      source: 'JIKAN',
+      url: a.url || ''
+    }));
+  }
+
+  async function searchGames(q, signal) {
+    const data = await fetchJson('https://www.cheapshark.com/api/1.0/games?title=' + encodeURIComponent(q) + '&limit=10', signal);
+    return (data || []).map((g) => {
+      let thumb = String(g.thumb || '');
+      if (thumb && !/^https?:\/\//.test(thumb)) thumb = 'https://www.cheapshark.com' + thumb;
+      const app = g.steamAppID || g.info && g.info[0] && g.info[0].steamAppID;
+      return {
+        id: 'cheapshark:' + g.gameID,
+        title: g.external || g.name || g.internalName,
+        year: g.releaseDate ? String(new Date(g.releaseDate * 1000).getUTCFullYear()) : '',
+        poster: thumb,
+        source: 'CHEAPSHARK',
+        url: app ? 'https://store.steampowered.com/app/' + app : ''
+      };
+    });
+  }
+
+  /* ---------- data controls ---------- */
+
+  function exportData() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'media-track-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    flash('exported ' + pad(Object.values(state.items).reduce((n, a) => n + a.length, 0)) + ' entries');
+  }
+
+  function importData(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        if (!parsed || typeof parsed !== 'object' || !parsed.items) throw new Error('bad file');
+        if (!confirm('Replace the current library with this backup?')) return;
+        const next = blank();
+        if (TABS.some((t) => t.id === parsed.active)) next.active = parsed.active;
+        TABS.forEach((t) => {
+          if (Array.isArray(parsed.items[t.id])) {
+            next.items[t.id] = parsed.items[t.id].map(cleanItem).filter(Boolean);
+          }
+        });
+        state = next;
+        selected = 0;
+        save();
+        render();
+        flash('import complete');
+      } catch (_) {
+        alert('That file is not a valid MEDIA/TRACK backup.');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  /* ---------- events ---------- */
+
+  els.nav.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-tab]');
+    if (!btn) return;
+    const next = btn.dataset.tab;
+    if (next === state.active) return;
+    const idx = TABS.findIndex((t) => t.id === next);
+    switchTab(idx - TABS.findIndex((t) => t.id === state.active));
+  });
+
+  els.list.addEventListener('click', (e) => {
+    const row = e.target.closest('.row');
+    if (!row) return;
+    const i = Number(row.dataset.index);
+    const act = e.target.closest('[data-act]');
+    selected = i;
+    if (act && act.dataset.act === 'status') cycleStatus(i);
+    else if (act && act.dataset.act === 'delete') removeItem(i);
+    else render();
+  });
+
+  els.results.addEventListener('click', (e) => {
+    const r = e.target.closest('.result');
+    if (r) addResult(r.dataset.i === 'manual' ? 'manual' : Number(r.dataset.i));
+  });
+
+  els.search.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    const q = els.search.value.trim();
+    if (q.length < 2) {
+      seq++;
+      if (abort) abort.abort();
+      closeResults();
+      return;
+    }
+    results = [];
+    resultIndex = 0;
+    renderResults('searching...');
+    searchTimer = setTimeout(() => runSearch(q), 450);
+  });
+
+  els.search.addEventListener('focus', () => {
+    if (els.search.value.trim().length >= 2 && els.results.hidden) renderResults();
+  });
+
+  els.exportBtn.addEventListener('click', exportData);
+  els.importBtn.addEventListener('click', () => els.importInput.click());
+  els.importInput.addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (file) importData(file);
+    e.target.value = '';
+  });
+  els.clearBtn.addEventListener('click', () => {
+    if (!confirm('Delete every entry in all four lists? This cannot be undone.')) return;
+    state = blank();
+    selected = 0;
+    els.search.value = '';
+    closeResults();
+    save();
+    render();
+    flash('library cleared');
+  });
+
+  els.helpBtn.addEventListener('click', () => {
+    els.help.hidden = false;
+    els.closeHelp.focus();
+  });
+  els.closeHelp.addEventListener('click', () => {
+    els.help.hidden = true;
+    els.helpBtn.focus();
+  });
+  els.help.addEventListener('click', (e) => {
+    if (e.target === els.help) els.help.hidden = true;
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (!els.help.hidden) {
+      if (e.key === 'Escape' || e.key === '?' || e.key === 'Enter') {
+        els.help.hidden = true;
+        els.helpBtn.focus();
+        e.preventDefault();
+      }
+      return;
+    }
+
+    const typing = document.activeElement === els.search;
+    if (typing) {
+      if (e.key === 'Escape') {
+        els.search.value = '';
+        seq++;
+        if (abort) abort.abort();
+        closeResults();
+        els.search.blur();
+        e.preventDefault();
+      } else if (e.key === 'ArrowDown') {
+        moveResult(1);
+        e.preventDefault();
+      } else if (e.key === 'ArrowUp') {
+        moveResult(-1);
+        e.preventDefault();
+      } else if (e.key === 'Enter') {
+        addResult(results.length ? resultIndex : 'manual');
+        e.preventDefault();
+      }
+      return;
+    }
+
+    switch (e.key) {
+      case '/': els.search.focus(); e.preventDefault(); break;
+      case 'j': case 'ArrowDown': moveSel(1); e.preventDefault(); break;
+      case 'k': case 'ArrowUp': moveSel(-1); e.preventDefault(); break;
+      case ' ': cycleStatus(selected); e.preventDefault(); break;
+      case '1': setStatus(selected, 0); break;
+      case '2': setStatus(selected, 1); break;
+      case '3': setStatus(selected, 2); break;
+      case 'd': case 'Delete': case 'Backspace': removeItem(selected); e.preventDefault(); break;
+      case '[': switchTab(-1); e.preventDefault(); break;
+      case ']': switchTab(1); e.preventDefault(); break;
+      case '?': els.help.hidden = false; els.closeHelp.focus(); e.preventDefault(); break;
+      default: break;
+    }
+  });
+
+  function tick() {
+    const d = new Date();
+    els.clock.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  tick();
+  setInterval(tick, 30000);
+  render();
+})();
