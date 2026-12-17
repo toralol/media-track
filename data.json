@@ -97,18 +97,6 @@
         "dealId": "",
         "status": "to-watch",
         "addedAt": 1797487566505
-      },
-      {
-        "id": "wiki:2898752",
-        "title": "Sonic the Hedgehog",
-        "year": "",
-        "poster": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Sonic_The_Hedgehog.svg/330px-Sonic_The_Hedgehog.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-        "source": "WIKI",
-        "url": "https://en.wikipedia.org/?curid=2898752",
-        "description": "Sonic the Hedgehog is a video game series and media franchise created by the Japanese developers Yuji Naka, Naoto Ohshima, and Hirokazu Yasuhara for Sega. The franchise follows Sonic, an anthropomorphic blue hedgehog with supersonic speed, who battles the mad scientist Doctor Eggman and his robot army.",
-        "dealId": "",
-        "status": "to-watch",
-        "addedAt": 1797489005745
       }
     ],
     "tv": [
