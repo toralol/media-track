@@ -821,7 +821,7 @@
             "url": "https://upload.wikimedia.org/wikipedia/en/8/8f/NewSuperMarioBrosWiiBoxart.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
           }
         ],
-        "postersLoaded": false,
+        "postersLoaded": true,
         "source": "WIKI",
         "url": "https://en.wikipedia.org/?curid=23065843",
         "description": "New Super Mario Bros. Wii is a 2009 platform game developed and published by Nintendo for the Wii.",
