@@ -3,6 +3,39 @@
   "items": {
     "movie": [
       {
+        "id": "wiki:248601",
+        "title": "A Hard Day's Night",
+        "year": "1964",
+        "poster": "https://upload.wikimedia.org/wikipedia/en/4/47/A_Hard_Days_night_movieposter.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+        "posters": [
+          {
+            "label": "POSTER",
+            "url": "https://upload.wikimedia.org/wikipedia/en/4/47/A_Hard_Days_night_movieposter.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
+          }
+        ],
+        "postersLoaded": false,
+        "source": "WIKI",
+        "url": "https://en.wikipedia.org/?curid=248601",
+        "description": "A Hard Day's Night is a 1964 musical comedy film directed by Richard Lester and starring the English rock band the Beatles – John Lennon, Paul McCartney, George Harrison and Ringo Starr – that was released during the height of Beatlemania. It was written by Alun Owen and originally released by United Artists.",
+        "dealId": "",
+        "score": 0,
+        "manualScore": 0,
+        "scores": {
+          "nao": 0,
+          "roxy": 0
+        },
+        "comments": {
+          "nao": "",
+          "roxy": ""
+        },
+        "player": "",
+        "concurrent": false,
+        "cast": [],
+        "staff": [],
+        "status": "to-watch",
+        "addedAt": 1797748728705
+      },
+      {
         "id": "wiki:63355277",
         "title": "The Beatles: Get Back",
         "year": "2021",
