@@ -3,39 +3,6 @@
   "items": {
     "movie": [
       {
-        "id": "wiki:47786614",
-        "title": "Devilman",
-        "year": "2004",
-        "poster": "https://upload.wikimedia.org/wikipedia/en/0/07/Devilman_Volume_1.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-        "posters": [
-          {
-            "label": "POSTER",
-            "url": "https://upload.wikimedia.org/wikipedia/en/0/07/Devilman_Volume_1.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
-          }
-        ],
-        "postersLoaded": false,
-        "source": "WIKI",
-        "url": "https://en.wikipedia.org/?curid=47786614",
-        "description": "Devilman (Japanese: デビルマン, Hepburn: Debiruman) is a Japanese manga series written and illustrated by Go Nagai. It follows high school student Akira Fudo, who absorbs the powers of the demon called \"Amon\" with help of his friend Ryo Asuka, in order to battle creatures hidden in human society, thus calling himself the \"Devilman\" in the process.",
-        "dealId": "",
-        "score": 0,
-        "manualScore": 0,
-        "scores": {
-          "nao": 0,
-          "roxy": 0
-        },
-        "comments": {
-          "nao": "",
-          "roxy": ""
-        },
-        "player": "",
-        "concurrent": false,
-        "cast": [],
-        "staff": [],
-        "status": "to-watch",
-        "addedAt": 1797989154632
-      },
-      {
         "id": "wiki:248601",
         "title": "A Hard Day's Night",
         "year": "1964",
