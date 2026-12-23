@@ -729,8 +729,74 @@
         },
         "player": "",
         "concurrent": false,
-        "cast": [],
-        "staff": [],
+        "cast": [
+          {
+            "name": "Rally Vincent",
+            "role": "MAIN"
+          },
+          {
+            "name": "Minnie May",
+            "role": "MAIN"
+          },
+          {
+            "name": "Becky Farrah",
+            "role": "SUPPORTING"
+          },
+          {
+            "name": "Grey",
+            "role": "SUPPORTING"
+          },
+          {
+            "name": "Roy Coleman",
+            "role": "SUPPORTING"
+          },
+          {
+            "name": "Bill Collins",
+            "role": "SUPPORTING"
+          },
+          {
+            "name": "Nastasha Radinov",
+            "role": "SUPPORTING"
+          },
+          {
+            "name": "George Black",
+            "role": "SUPPORTING"
+          }
+        ],
+        "staff": [
+          {
+            "name": "Amanda Winn Lee",
+            "role": "ADR Director (English; ADV)"
+          },
+          {
+            "name": "Takeshi Mori",
+            "role": "Director"
+          },
+          {
+            "name": "Takeshi Mori",
+            "role": "Storyboard (eps 1-3)"
+          },
+          {
+            "name": "Kenichi Sonoda",
+            "role": "Character Design"
+          },
+          {
+            "name": "Kenichi Sonoda",
+            "role": "Original Creator"
+          },
+          {
+            "name": "Mahiro Maeda",
+            "role": "Animation (OP)"
+          },
+          {
+            "name": "Norio Matsumoto",
+            "role": "Key Animation (ep 3)"
+          },
+          {
+            "name": "Takahiro Kimura",
+            "role": "Key Animation (ep 1)"
+          }
+        ],
         "status": "to-watch",
         "addedAt": 1797488965154
       },
