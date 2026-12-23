@@ -610,8 +610,74 @@
         },
         "player": "",
         "concurrent": false,
-        "cast": [],
-        "staff": [],
+        "cast": [
+          {
+            "name": "Akira Fudou",
+            "role": "MAIN"
+          },
+          {
+            "name": "Ryou Asuka",
+            "role": "MAIN"
+          },
+          {
+            "name": "Miki Makimura",
+            "role": "SUPPORTING"
+          },
+          {
+            "name": "Devilman",
+            "role": "MAIN"
+          },
+          {
+            "name": "Asuka Kyouju",
+            "role": "SUPPORTING"
+          },
+          {
+            "name": "Manjiro",
+            "role": "SUPPORTING"
+          },
+          {
+            "name": "Dosu-Roku",
+            "role": "SUPPORTING"
+          },
+          {
+            "name": "Masa Bokutou",
+            "role": "SUPPORTING"
+          }
+        ],
+        "staff": [
+          {
+            "name": "Ivo De Palma",
+            "role": "ADR Director (Italian)"
+          },
+          {
+            "name": "Ivo De Palma",
+            "role": "Adaptation (Italian)"
+          },
+          {
+            "name": "Gou Nagai",
+            "role": "Original Creator"
+          },
+          {
+            "name": "Gou Nagai",
+            "role": "Script"
+          },
+          {
+            "name": "Gou Nagai",
+            "role": "Executive Producer"
+          },
+          {
+            "name": "Kenji Kawai",
+            "role": "Music"
+          },
+          {
+            "name": "Kenji Kawai",
+            "role": "Theme Song Composition (ED)"
+          },
+          {
+            "name": "Katsuya Kondou",
+            "role": "Key Animation"
+          }
+        ],
         "status": "to-watch",
         "addedAt": 1797989195488
       },
