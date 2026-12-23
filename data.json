@@ -3,6 +3,39 @@
   "items": {
     "movie": [
       {
+        "id": "wiki:3024228",
+        "title": "Kamikaze Girls",
+        "year": "2004",
+        "poster": "https://upload.wikimedia.org/wikipedia/en/0/06/Kamikaze_Girls_Novel.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+        "posters": [
+          {
+            "label": "POSTER",
+            "url": "https://upload.wikimedia.org/wikipedia/en/0/06/Kamikaze_Girls_Novel.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
+          }
+        ],
+        "postersLoaded": false,
+        "source": "WIKI",
+        "url": "https://en.wikipedia.org/?curid=3024228",
+        "description": "Kamikaze Girls (Japanese: 下妻物語　ヤンキーちゃんとロリータちゃん, Hepburn: Shimotsuma Monogatari: Yankī-chan to Rorīta-chan; lit. \"Shimotsuma Story: Delinquent Girl and Lolita Girl\"), is a 2002 Japanese novel written by Novala Takemoto.",
+        "dealId": "",
+        "score": 0,
+        "manualScore": 0,
+        "scores": {
+          "nao": 0,
+          "roxy": 0
+        },
+        "comments": {
+          "nao": "",
+          "roxy": ""
+        },
+        "player": "",
+        "concurrent": false,
+        "cast": [],
+        "staff": [],
+        "status": "to-watch",
+        "addedAt": 1797989308678
+      },
+      {
         "id": "wiki:248601",
         "title": "A Hard Day's Night",
         "year": "1964",
