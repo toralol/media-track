@@ -1258,7 +1258,7 @@
             "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/1/1f/EarthBound_Box.jpg/330px-EarthBound_Box.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
           }
         ],
-        "postersLoaded": false,
+        "postersLoaded": true,
         "source": "WIKI",
         "url": "https://en.wikipedia.org/?curid=144231",
         "description": "EarthBound, originally released in Japan as Mother 2: Gīgu no Gyakushū, is a 1994 role-playing video game developed by Ape Inc. (now Creatures Inc.) and HAL Laboratory and published by Nintendo for the Super Nintendo Entertainment System.",
@@ -1273,7 +1273,7 @@
           "nao": "",
           "roxy": ""
         },
-        "player": "",
+        "player": "nao",
         "concurrent": false,
         "cast": [],
         "staff": [],
