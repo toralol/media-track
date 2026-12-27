@@ -1258,7 +1258,7 @@
             "url": "https://upload.wikimedia.org/wikipedia/en/b/b0/Persona_5_cover_art.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
           }
         ],
-        "postersLoaded": false,
+        "postersLoaded": true,
         "source": "WIKI",
         "url": "https://en.wikipedia.org/?curid=23888095",
         "description": "Persona 5 is a 2016 role-playing video game developed by P-Studio. The game is the sixth installment in the Persona series, itself a spin-off from the Megami Tensei franchise.",
