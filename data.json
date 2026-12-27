@@ -11,9 +11,13 @@
           {
             "label": "POSTER",
             "url": "https://upload.wikimedia.org/wikipedia/en/1/1d/Love_Exposure.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
+          },
+          {
+            "label": "WIKIMEDIA 1",
+            "url": "https://upload.wikimedia.org/wikipedia/en/1/1d/Love_Exposure.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
           }
         ],
-        "postersLoaded": false,
+        "postersLoaded": true,
         "source": "WIKI",
         "url": "https://en.wikipedia.org/?curid=24583717",
         "description": "Love Exposure (Japanese: 愛のむきだし, Hepburn: Ai no mukidashi) is a 2008 Japanese epic romantic comedy-drama action film written and directed by Sion Sono. The film gained a considerable amount of notoriety in film festivals around the world for its four-hour runtime and themes including love, family, lust, religion and the art of upskirt photography.",
