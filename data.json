@@ -1248,6 +1248,39 @@
     ],
     "game": [
       {
+        "id": "wiki:144231",
+        "title": "EarthBound",
+        "year": "1994",
+        "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/1/1f/EarthBound_Box.jpg/330px-EarthBound_Box.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+        "posters": [
+          {
+            "label": "POSTER",
+            "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/1/1f/EarthBound_Box.jpg/330px-EarthBound_Box.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+          }
+        ],
+        "postersLoaded": false,
+        "source": "WIKI",
+        "url": "https://en.wikipedia.org/?curid=144231",
+        "description": "EarthBound, originally released in Japan as Mother 2: Gīgu no Gyakushū, is a 1994 role-playing video game developed by Ape Inc. (now Creatures Inc.) and HAL Laboratory and published by Nintendo for the Super Nintendo Entertainment System.",
+        "dealId": "",
+        "score": 0,
+        "manualScore": 0,
+        "scores": {
+          "nao": 0,
+          "roxy": 0
+        },
+        "comments": {
+          "nao": "",
+          "roxy": ""
+        },
+        "player": "",
+        "concurrent": false,
+        "cast": [],
+        "staff": [],
+        "status": "to-watch",
+        "addedAt": 1798415700176
+      },
+      {
         "id": "wiki:23888095",
         "title": "Persona 5",
         "year": "2016",
