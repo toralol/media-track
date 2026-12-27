@@ -1248,6 +1248,39 @@
     ],
     "game": [
       {
+        "id": "wiki:23888095",
+        "title": "Persona 5",
+        "year": "2016",
+        "poster": "https://upload.wikimedia.org/wikipedia/en/b/b0/Persona_5_cover_art.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+        "posters": [
+          {
+            "label": "POSTER",
+            "url": "https://upload.wikimedia.org/wikipedia/en/b/b0/Persona_5_cover_art.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
+          }
+        ],
+        "postersLoaded": false,
+        "source": "WIKI",
+        "url": "https://en.wikipedia.org/?curid=23888095",
+        "description": "Persona 5 is a 2016 role-playing video game developed by P-Studio. The game is the sixth installment in the Persona series, itself a spin-off from the Megami Tensei franchise.",
+        "dealId": "",
+        "score": 0,
+        "manualScore": 0,
+        "scores": {
+          "nao": 0,
+          "roxy": 0
+        },
+        "comments": {
+          "nao": "",
+          "roxy": ""
+        },
+        "player": "",
+        "concurrent": false,
+        "cast": [],
+        "staff": [],
+        "status": "to-watch",
+        "addedAt": 1798415673604
+      },
+      {
         "id": "wiki:23065843",
         "title": "New Super Mario Bros. Wii",
         "year": "2009",
