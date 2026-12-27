@@ -3,6 +3,39 @@
   "items": {
     "movie": [
       {
+        "id": "wiki:24583717",
+        "title": "Love Exposure",
+        "year": "2008",
+        "poster": "https://upload.wikimedia.org/wikipedia/en/1/1d/Love_Exposure.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+        "posters": [
+          {
+            "label": "POSTER",
+            "url": "https://upload.wikimedia.org/wikipedia/en/1/1d/Love_Exposure.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
+          }
+        ],
+        "postersLoaded": false,
+        "source": "WIKI",
+        "url": "https://en.wikipedia.org/?curid=24583717",
+        "description": "Love Exposure (Japanese: 愛のむきだし, Hepburn: Ai no mukidashi) is a 2008 Japanese epic romantic comedy-drama action film written and directed by Sion Sono. The film gained a considerable amount of notoriety in film festivals around the world for its four-hour runtime and themes including love, family, lust, religion and the art of upskirt photography.",
+        "dealId": "",
+        "score": 0,
+        "manualScore": 0,
+        "scores": {
+          "nao": 0,
+          "roxy": 0
+        },
+        "comments": {
+          "nao": "",
+          "roxy": ""
+        },
+        "player": "",
+        "concurrent": false,
+        "cast": [],
+        "staff": [],
+        "status": "to-watch",
+        "addedAt": 1798395658282
+      },
+      {
         "id": "wiki:3024228",
         "title": "Kamikaze Girls",
         "year": "2004",
