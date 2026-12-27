@@ -3,6 +3,34 @@
   "items": {
     "movie": [
       {
+        "id": "manual:17984154628350.9685271801826172",
+        "title": "Girl Boss Blues",
+        "year": "",
+        "poster": "",
+        "posters": [],
+        "postersLoaded": false,
+        "source": "MANUAL",
+        "url": "",
+        "description": "",
+        "dealId": "",
+        "score": 0,
+        "manualScore": 0,
+        "scores": {
+          "nao": 0,
+          "roxy": 0
+        },
+        "comments": {
+          "nao": "",
+          "roxy": ""
+        },
+        "player": "",
+        "concurrent": false,
+        "cast": [],
+        "staff": [],
+        "status": "to-watch",
+        "addedAt": 1798415462835
+      },
+      {
         "id": "wiki:26314028",
         "title": "Alleycat Rock: Female Boss",
         "year": "1970",
