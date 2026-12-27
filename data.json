@@ -6,8 +6,13 @@
         "id": "manual:17984154628350.9685271801826172",
         "title": "Girl Boss Blues",
         "year": "",
-        "poster": "",
-        "posters": [],
+        "poster": "https://a.ltrbxd.com/resized/film-poster/2/4/1/241-girl-boss-blues-queen-bee-s-counterattack-0-1000-0-1500-crop.jpg?v=393a4986a3",
+        "posters": [
+          {
+            "label": "CUSTOM 1",
+            "url": "https://a.ltrbxd.com/resized/film-poster/2/4/1/241-girl-boss-blues-queen-bee-s-counterattack-0-1000-0-1500-crop.jpg?v=393a4986a3"
+          }
+        ],
         "postersLoaded": false,
         "source": "MANUAL",
         "url": "",
