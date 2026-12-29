@@ -3,6 +3,39 @@
   "items": {
     "movie": [
       {
+        "id": "wiki:81082692",
+        "title": "Puella Magi Madoka Magica: Walpurgisnacht: Rising",
+        "year": "2026",
+        "poster": "https://upload.wikimedia.org/wikipedia/en/4/4d/Madoka_Magica_Walpurgisnacht_Rising_Visual.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+        "posters": [
+          {
+            "label": "POSTER",
+            "url": "https://upload.wikimedia.org/wikipedia/en/4/4d/Madoka_Magica_Walpurgisnacht_Rising_Visual.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
+          }
+        ],
+        "postersLoaded": false,
+        "source": "WIKI",
+        "url": "https://en.wikipedia.org/?curid=81082692",
+        "description": "Puella Magi Madoka Magica: Walpurgisnacht: Rising is a 2026 Japanese animated dark fantasy action film produced by Shaft based on the 2011 anime television series. It is a sequel to Puella Magi Madoka Magica: Rebellion (2013) and was released in Japan on August 28, 2026.",
+        "dealId": "",
+        "score": 0,
+        "manualScore": 0,
+        "scores": {
+          "nao": 0,
+          "roxy": 0
+        },
+        "comments": {
+          "nao": "",
+          "roxy": ""
+        },
+        "player": "",
+        "concurrent": false,
+        "cast": [],
+        "staff": [],
+        "status": "to-watch",
+        "addedAt": 1798507244172
+      },
+      {
         "id": "wiki:46390973",
         "title": "Puella Magi Madoka Magica: Rebellion",
         "year": "2013",
