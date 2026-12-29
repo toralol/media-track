@@ -3,43 +3,6 @@
   "items": {
     "movie": [
       {
-        "id": "wiki:39864435",
-        "title": "Puella Magi Madoka Magica: Beginnings and Eternal",
-        "year": "2012",
-        "poster": "https://upload.wikimedia.org/wikipedia/en/9/96/Puella_Magi_Madoka_Magica_Beginnings_and_Eternal.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-        "posters": [
-          {
-            "label": "POSTER",
-            "url": "https://upload.wikimedia.org/wikipedia/en/9/96/Puella_Magi_Madoka_Magica_Beginnings_and_Eternal.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
-          },
-          {
-            "label": "WIKIMEDIA 1",
-            "url": "https://upload.wikimedia.org/wikipedia/en/9/96/Puella_Magi_Madoka_Magica_Beginnings_and_Eternal.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
-          }
-        ],
-        "postersLoaded": true,
-        "source": "WIKI",
-        "url": "https://en.wikipedia.org/?curid=39864435",
-        "description": "Puella Magi Madoka Magica: Beginnings and Puella Magi Madoka Magica: Eternal are two 2012 Japanese animated dark fantasy action films produced by Aniplex and Shaft based on the titular 2011 anime television series. Beginnings and Eternal were released in October 2012 and serve as a recap of the television series with redone voice acting and newly animated footage.",
-        "dealId": "",
-        "score": 0,
-        "manualScore": 0,
-        "scores": {
-          "nao": 0,
-          "roxy": 0
-        },
-        "comments": {
-          "nao": "",
-          "roxy": ""
-        },
-        "player": "",
-        "concurrent": false,
-        "cast": [],
-        "staff": [],
-        "status": "to-watch",
-        "addedAt": 1798507203486
-      },
-      {
         "id": "manual:17984154628350.9685271801826172",
         "title": "Girl Boss Blues",
         "year": "",
