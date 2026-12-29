@@ -3,6 +3,39 @@
   "items": {
     "movie": [
       {
+        "id": "wiki:46390973",
+        "title": "Puella Magi Madoka Magica: Rebellion",
+        "year": "2013",
+        "poster": "https://upload.wikimedia.org/wikipedia/en/0/00/Madokarebellion.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+        "posters": [
+          {
+            "label": "POSTER",
+            "url": "https://upload.wikimedia.org/wikipedia/en/0/00/Madokarebellion.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
+          }
+        ],
+        "postersLoaded": false,
+        "source": "WIKI",
+        "url": "https://en.wikipedia.org/?curid=46390973",
+        "description": "Puella Magi Madoka Magica: Rebellion is a 2013 Japanese animated dark fantasy action film produced by Aniplex and Shaft, based on the titular 2011 anime television series. It is a sequel to the films Beginnings and Eternal (2012), and is an all-new original work that was released in October 2013.",
+        "dealId": "",
+        "score": 0,
+        "manualScore": 0,
+        "scores": {
+          "nao": 0,
+          "roxy": 0
+        },
+        "comments": {
+          "nao": "",
+          "roxy": ""
+        },
+        "player": "",
+        "concurrent": false,
+        "cast": [],
+        "staff": [],
+        "status": "to-watch",
+        "addedAt": 1798507238490
+      },
+      {
         "id": "manual:17984154628350.9685271801826172",
         "title": "Girl Boss Blues",
         "year": "",
