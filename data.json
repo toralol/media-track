@@ -3,6 +3,39 @@
   "items": {
     "movie": [
       {
+        "id": "wiki:1714278",
+        "title": "The End of Evangelion",
+        "year": "1997",
+        "poster": "https://upload.wikimedia.org/wikipedia/en/9/9e/Eoeposter.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+        "posters": [
+          {
+            "label": "POSTER",
+            "url": "https://upload.wikimedia.org/wikipedia/en/9/9e/Eoeposter.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
+          }
+        ],
+        "postersLoaded": false,
+        "source": "WIKI",
+        "url": "https://en.wikipedia.org/?curid=1714278",
+        "description": "The End of Evangelion is a 1997 Japanese animated apocalyptic science fiction film directed by Hideaki Anno and Kazuya Tsurumaki, written by Anno, and animated by Gainax and Production I.G. It serves as an ending to the anime television series Neon Genesis Evangelion, which aired from 1995 to 1996. The staff had little time to produce the final episodes of the original series, particularly due to Anno's indecision over how to conclude the series and the troubled production schedule.",
+        "dealId": "",
+        "score": 0,
+        "manualScore": 0,
+        "scores": {
+          "nao": 0,
+          "roxy": 0
+        },
+        "comments": {
+          "nao": "",
+          "roxy": ""
+        },
+        "player": "",
+        "concurrent": false,
+        "cast": [],
+        "staff": [],
+        "status": "to-watch",
+        "addedAt": 1798507313207
+      },
+      {
         "id": "wiki:81082692",
         "title": "Puella Magi Madoka Magica: Walpurgisnacht: Rising",
         "year": "2026",
