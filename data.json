@@ -619,6 +619,39 @@
     ],
     "tv": [
       {
+        "id": "tvmaze:2554",
+        "title": "Daria",
+        "year": "1997",
+        "poster": "https://static.tvmaze.com/uploads/images/medium_portrait/13/34298.jpg",
+        "posters": [
+          {
+            "label": "POSTER",
+            "url": "https://static.tvmaze.com/uploads/images/medium_portrait/13/34298.jpg"
+          }
+        ],
+        "postersLoaded": false,
+        "source": "TVMAZE",
+        "url": "https://www.tvmaze.com/shows/2554/daria",
+        "description": "The people of Lawndale just don't get Daria Morgendorffer. She's cool with that. See, Daria was born alienated, and now she's just trying to make it through high school with as little human contact as possible. Popularity, friends, activities... whatever. Daria lacks enthusiasm, but she makes up for it with sarcasm. Daria is the spin-off of MTV's most sucessful cartoon, Beavis and Butt-Head.",
+        "dealId": "",
+        "score": 0,
+        "manualScore": 0,
+        "scores": {
+          "nao": 0,
+          "roxy": 0
+        },
+        "comments": {
+          "nao": "",
+          "roxy": ""
+        },
+        "player": "",
+        "concurrent": false,
+        "cast": [],
+        "staff": [],
+        "status": "to-watch",
+        "addedAt": 1798607469908
+      },
+      {
         "id": "tvmaze:171",
         "title": "How I Met Your Mother",
         "year": "2005",
