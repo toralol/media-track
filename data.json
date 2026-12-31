@@ -596,9 +596,13 @@
           {
             "label": "POSTER",
             "url": "https://upload.wikimedia.org/wikipedia/en/f/fc/Porco_Rosso_%28Movie_Poster%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
+          },
+          {
+            "label": "WIKIMEDIA 1",
+            "url": "https://upload.wikimedia.org/wikipedia/en/f/fc/Porco_Rosso_%28Movie_Poster%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
           }
         ],
-        "postersLoaded": false,
+        "postersLoaded": true,
         "source": "WIKI",
         "url": "https://en.wikipedia.org/?curid=171160",
         "description": "Porco Rosso (Japanese: 紅の豚, Hepburn: Kurenai no Buta; both lit. 'Red/Crimson Pig') is a 1992 Japanese animated adventure fantasy film written and directed by Hayao Miyazaki, based on his 1989 manga Hikōtei Jidai. The film stars the voices of Shūichirō Moriyama, Tokiko Kato, Akemi Okamura and Akio Otsuka.",
