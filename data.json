@@ -3,6 +3,39 @@
   "items": {
     "movie": [
       {
+        "id": "wiki:3960247",
+        "title": "The Fuma Conspiracy",
+        "year": "1987",
+        "poster": "https://upload.wikimedia.org/wikipedia/en/d/d4/FumaConspiracy.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+        "posters": [
+          {
+            "label": "POSTER",
+            "url": "https://upload.wikimedia.org/wikipedia/en/d/d4/FumaConspiracy.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
+          }
+        ],
+        "postersLoaded": false,
+        "source": "WIKI",
+        "url": "https://en.wikipedia.org/?curid=3960247",
+        "description": "Lupin the 3rd: The Fuma Conspiracy (Japanese: ルパン三世 風魔一族の陰謀, Hepburn: Rupan Sansei Fūma Ichizoku no Inbō; lit. \"Lupin III: The Plot of the Fuma Clan\") is a 1987 Japanese animated action adventure comedy film.",
+        "dealId": "",
+        "score": 0,
+        "manualScore": 0,
+        "scores": {
+          "nao": 0,
+          "roxy": 0
+        },
+        "comments": {
+          "nao": "",
+          "roxy": ""
+        },
+        "player": "",
+        "concurrent": false,
+        "cast": [],
+        "staff": [],
+        "status": "to-watch",
+        "addedAt": 1798684380278
+      },
+      {
         "id": "wiki:1844371",
         "title": "Kite",
         "year": "1998",
