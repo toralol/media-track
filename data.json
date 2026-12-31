@@ -3,6 +3,34 @@
   "items": {
     "movie": [
       {
+        "id": "manual:17986844135090.3669294271732425",
+        "title": "mystery of mamo",
+        "year": "",
+        "poster": "",
+        "posters": [],
+        "postersLoaded": false,
+        "source": "MANUAL",
+        "url": "",
+        "description": "",
+        "dealId": "",
+        "score": 0,
+        "manualScore": 0,
+        "scores": {
+          "nao": 0,
+          "roxy": 0
+        },
+        "comments": {
+          "nao": "",
+          "roxy": ""
+        },
+        "player": "",
+        "concurrent": false,
+        "cast": [],
+        "staff": [],
+        "status": "to-watch",
+        "addedAt": 1798684413509
+      },
+      {
         "id": "wiki:3960247",
         "title": "The Fuma Conspiracy",
         "year": "1987",
