@@ -143,9 +143,13 @@
           {
             "label": "POSTER",
             "url": "https://upload.wikimedia.org/wikipedia/en/f/f4/Alleycat_Rock_Female_Boss.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
+          },
+          {
+            "label": "WIKIMEDIA 1",
+            "url": "https://upload.wikimedia.org/wikipedia/en/f/f4/Alleycat_Rock_Female_Boss.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
           }
         ],
-        "postersLoaded": false,
+        "postersLoaded": true,
         "source": "WIKI",
         "url": "https://en.wikipedia.org/?curid=26314028",
         "description": "Alleycat Rock: Female Boss (女番長野良猫ロック, Onna banchō nora-neko rokku) aka Stray Cat Rock: Delinquent Girl Boss, Female Juvenile Delinquent Leader: Alleycat Rock, Wildcat Rock is a 1970 Japanese outlaw biker film directed by Yasuharu Hasebe and starring Akiko Wada and Meiko Kaji. It is the first entry in the five-film Alleycat Rock or Stray Cat Rock series and was followed by Stray Cat Rock: Wild Jumbo, Stray Cat Rock: Sex Hunter, Stray Cat Rock: Machine Animal and Alleycat Rock: Crazy Riders '71.",
