@@ -7,8 +7,13 @@
         "title": "mystery of mamo",
         "year": "",
         "poster": "",
-        "posters": [],
-        "postersLoaded": false,
+        "posters": [
+          {
+            "label": "WIKIMEDIA 1",
+            "url": "https://upload.wikimedia.org/wikipedia/en/6/62/Lupin_Mamo_poster.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+          }
+        ],
+        "postersLoaded": true,
         "source": "MANUAL",
         "url": "",
         "description": "",
