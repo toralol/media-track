@@ -44,9 +44,13 @@
           {
             "label": "POSTER",
             "url": "https://upload.wikimedia.org/wikipedia/en/d/d4/FumaConspiracy.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
+          },
+          {
+            "label": "WIKIMEDIA 1",
+            "url": "https://upload.wikimedia.org/wikipedia/en/d/d4/FumaConspiracy.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
           }
         ],
-        "postersLoaded": false,
+        "postersLoaded": true,
         "source": "WIKI",
         "url": "https://en.wikipedia.org/?curid=3960247",
         "description": "Lupin the 3rd: The Fuma Conspiracy (Japanese: ルパン三世 風魔一族の陰謀, Hepburn: Rupan Sansei Fūma Ichizoku no Inbō; lit. \"Lupin III: The Plot of the Fuma Clan\") is a 1987 Japanese animated action adventure comedy film.",
