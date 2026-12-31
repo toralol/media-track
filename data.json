@@ -3,6 +3,39 @@
   "items": {
     "movie": [
       {
+        "id": "wiki:1844371",
+        "title": "Kite",
+        "year": "1998",
+        "poster": "https://upload.wikimedia.org/wikipedia/en/e/e8/Kite_Remastered.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+        "posters": [
+          {
+            "label": "POSTER",
+            "url": "https://upload.wikimedia.org/wikipedia/en/e/e8/Kite_Remastered.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
+          }
+        ],
+        "postersLoaded": false,
+        "source": "WIKI",
+        "url": "https://en.wikipedia.org/?curid=1844371",
+        "description": "Kite, also known as A Kite (Japanese: A カイト) in Japan, is a 1998 adult original video animation written and directed by Yasuomi Umetsu. Two 25-minute episodes were released on VHS on February 25 and October 25, 1998, respectively.",
+        "dealId": "",
+        "score": 0,
+        "manualScore": 0,
+        "scores": {
+          "nao": 0,
+          "roxy": 0
+        },
+        "comments": {
+          "nao": "",
+          "roxy": ""
+        },
+        "player": "",
+        "concurrent": false,
+        "cast": [],
+        "staff": [],
+        "status": "to-watch",
+        "addedAt": 1798684325214
+      },
+      {
         "id": "wiki:89629",
         "title": "The Castle of Cagliostro",
         "year": "1979",
