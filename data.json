@@ -3,6 +3,39 @@
   "items": {
     "movie": [
       {
+        "id": "wiki:89629",
+        "title": "The Castle of Cagliostro",
+        "year": "1979",
+        "poster": "https://upload.wikimedia.org/wikipedia/en/4/4f/Castle_of_Cagliostro_poster.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+        "posters": [
+          {
+            "label": "POSTER",
+            "url": "https://upload.wikimedia.org/wikipedia/en/4/4f/Castle_of_Cagliostro_poster.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
+          }
+        ],
+        "postersLoaded": false,
+        "source": "WIKI",
+        "url": "https://en.wikipedia.org/?curid=89629",
+        "description": "Lupin III: The Castle of Cagliostro (Japanese: ルパン三世 カリオストロの城, Hepburn: Rupan Sansei: Kariosutoro no Shiro) is a 1979 Japanese animated action adventure comedy film directed and co-written by Hayao Miyazaki. It is the second animated feature film based on the 1967–69 manga series Lupin III by Monkey Punch.",
+        "dealId": "",
+        "score": 0,
+        "manualScore": 0,
+        "scores": {
+          "nao": 0,
+          "roxy": 0
+        },
+        "comments": {
+          "nao": "",
+          "roxy": ""
+        },
+        "player": "",
+        "concurrent": false,
+        "cast": [],
+        "staff": [],
+        "status": "to-watch",
+        "addedAt": 1798684291967
+      },
+      {
         "id": "wiki:1714278",
         "title": "The End of Evangelion",
         "year": "1997",
